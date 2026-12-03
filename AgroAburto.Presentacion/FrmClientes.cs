@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,46 +21,63 @@ namespace AgroAburto.Presentacion
         //Variable para guardar el ID del cliente seleccionado.
         private int idClienteSeleccionado = 0;
 
+        private Usuario? usuarioActual;
+        private string rolUsuario = "SinRol";
+
         //Constructor
-        public FrmClientes()
+        public FrmClientes() : this(null)
+        {
+        }
+
+        public FrmClientes(Usuario? usuario)
         {
             InitializeComponent();
+
+            usuarioActual = usuario;
+
+            if (usuarioActual != null)
+            {
+                rolUsuario = usuarioActual.Rol;
+                Utilidades.MostrarUsuario(
+                    lblUsuario,
+                    usuarioActual.NombreUsuario,
+                    usuarioActual.Rol);
+            }
+            else
+            {
+                lblUsuario.Visible = false;
+            }
+
+            ConfigurarPermisos();
 
             //Conecta selección de clientes.
             dgvClientes.CellClick += dgvClientes_CellClick;
 
-            //Carga clientes al abrir.
-            this.Load += FrmClientes_Load;
+            //Leer textbox de busqueda.
+            Utilidades.ConfigurarBusqueda(btnBuscar,txtBuscar,this,checkBox: chkEstado,buscar: (texto, mostrarInactivos) =>BuscarClientes(texto, mostrarInactivos));
 
-            // Leer textbox de búsqueda.
-            Utilidades.ConfigurarBusqueda(txtBuscar, texto => BuscarClientes(texto));
-
-            // Configuración del DataGridView.
+            //Configuracion del DataGridView.
             Utilidades.ConfigurarDataGridView(dgvClientes, this);
 
-            // Características de búsqueda.
-            Utilidades.ConfigurarBusqueda(btnBuscar, txtBuscar, this);
-
-            // Aplicar centrado del DataGridView.
+            //Aplicar centrado del DataGridView.
             this.Resize += (s, e) =>
             {
                 Utilidades.ConfigurarDataGridView(dgvClientes, this);
             };
 
-            // Centrar título.
+            //Centrar titulo.
             pnlEncabezado.Resize += (s, e) =>
             Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
 
             Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
 
-            // Centrar GroupBox.
+            //Centrar GroupBox.
             this.Resize += (s, e) =>
             {
                 Utilidades.CentrarGroupBox(gbCliente, this);
-                Utilidades.ConfigurarBusqueda(btnBuscar, txtBuscar, this);
             };
 
-            // Configurar botones.
+            //Configurar botones.
             this.Resize += (s, e) =>
             {
                 Utilidades.ConfigurarBotones(this,
@@ -70,7 +88,7 @@ namespace AgroAburto.Presentacion
                     btnVolver);
             };
 
-            // Configurar GroupBox al iniciar.
+            //Configurar GroupBox al iniciar.
             Utilidades.CentrarGroupBox(gbCliente, this);
 
             // Configurar botones al iniciar.
@@ -81,17 +99,25 @@ namespace AgroAburto.Presentacion
                 btnLimpiar,
                 btnVolver);
 
-            // Opciones del tipo de cliente.
+            //Opciones del tipo de cliente.
             cmbTipo.Items.Add("Persona Física");
             cmbTipo.Items.Add("Persona Jurídica");
             cmbTipo.DropDownStyle = ComboBoxStyle.DropDownList;
 
-            // Configurar filtro de clientes activos e inactivos.
-            Utilidades.ConfigurarFiltroEstado(chkEstado,
-                mostrarInactivos => BuscarClientes(txtBuscar.Text.Trim(), mostrarInactivos));
-
-            // Posición del filtro.
+            //Posición del filtro.
             Utilidades.AlinearControlDerechaEnLinea(chkEstado, txtBuscar, 240);
+        }
+
+        private void ConfigurarPermisos()
+        {
+            bool esAdministrador = rolUsuario == "Administrador";
+            bool esVendedor = rolUsuario == "Vendedor";
+            bool puedeGestionar = esAdministrador || esVendedor;
+
+            btnGuardar.Enabled = puedeGestionar;
+            btnModificar.Enabled = puedeGestionar;
+            btnEliminar.Enabled = esAdministrador;
+            btnLimpiar.Enabled = true;
         }
 
         //Metodo cargar clientes en la lista.
@@ -233,6 +259,9 @@ namespace AgroAburto.Presentacion
         //Metodo para guardar cliente.
         private void btnGuardar_Click(object sender, EventArgs e)
         {
+            if (rolUsuario != "Administrador" && rolUsuario != "Vendedor")
+                return;
+
             try
             {
                 // Validar los campos antes de guardar.
@@ -271,7 +300,7 @@ namespace AgroAburto.Presentacion
         }
 
         //Metodo para seleccionar cliente de la lista.
-        private void dgvClientes_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvClientes_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             // Verificar que se seleccionó una fila.
             if (e.RowIndex < 0)
@@ -308,6 +337,9 @@ namespace AgroAburto.Presentacion
         //Metodo modificar cliente.
         private void btnModificar_Click(object sender, EventArgs e)
         {
+            if (rolUsuario != "Administrador" && rolUsuario != "Vendedor")
+                return;
+
             // Verificar que exista un cliente seleccionado.
             if (idClienteSeleccionado == 0)
             {
@@ -353,6 +385,9 @@ namespace AgroAburto.Presentacion
         //Metodo para eliminar cliente lógicamente.
         private void btnEliminar_Click(object sender, EventArgs e)
         {
+            if (rolUsuario != "Administrador")
+                return;
+
             // Verificar que exista un cliente seleccionado.
             if (idClienteSeleccionado == 0)
             {
@@ -418,11 +453,6 @@ namespace AgroAburto.Presentacion
         //Evento que se ejecuta al cargar el formulario.
         //Se utiliza para inicializar controles, cargar información
         //y preparar la pantalla antes de que el usuario la utilice.
-        private void FrmClientes_Load(object sender, EventArgs e)
-        {
-            CargarClientes();
-        }
-
 
     }
 }

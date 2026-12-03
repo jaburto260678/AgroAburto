@@ -10,8 +10,10 @@ namespace AgroAburto.Entidades
     {
         // Propiedades de usuario
         public string Rol { get; set; }
+        public string NombreUsuario { get; set; }
+        public string Clave { get; set; }
 
-        // Constructor de usuario
+        //Constructor de usuario
         public Usuario(
             int id,
             string nombre,
@@ -21,7 +23,9 @@ namespace AgroAburto.Entidades
             string direccion,
             DateTime fechaIngreso,
             bool activo,
-            string rol)
+            string rol,
+            string nombreUsuario,
+            string clave)
             : base(
                 id,
                 nombre,
@@ -33,6 +37,8 @@ namespace AgroAburto.Entidades
                 activo)
         {
             Rol = rol;
+            NombreUsuario = nombreUsuario;
+            Clave = clave;
         }
     }
 }

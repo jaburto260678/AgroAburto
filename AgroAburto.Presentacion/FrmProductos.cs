@@ -1,116 +1,171 @@
-﻿using AgroAburto.Entidades;
+﻿
+using AgroAburto.Entidades;
 using AgroAburto.Negocio.Servicios;
 using System;
 using System.Linq;
 using System.Windows.Forms;
 
-
 namespace AgroAburto.Presentacion
 {
     public partial class FrmProductos : Form
     {
-        //Crear instancia del servicio de productos
+        //Crear instancia del servicio de productos.
         private ProductoServicio productoServicio = new ProductoServicio();
-        //Variable para guardar el ID del producto seleccionado para modificar o eliminar
+
+        //Guardar el ID del producto seleccionado.
         private int idProductoSeleccionado = 0;
-        //Constructor
-        public FrmProductos()
+
+        //Usuario que inicio sesion.
+        private Usuario? usuarioActual;
+
+        //Rol del usuario.
+        private string rolUsuario = "Administrador";
+
+        //Constructor para el diseñador.
+        public FrmProductos() : this(null)
+        {
+        }
+
+        //Constructor que recibe el usuario autenticado.
+        public FrmProductos(Usuario? usuario)
         {
             InitializeComponent();
+            usuarioActual = usuario;
 
-            //Leer textbox de busqueda
-            Utilidades.ConfigurarBusqueda(txtBuscar, texto => BuscarProductos(texto));
+            //Obtener el rol del usuario.
+            if (usuarioActual != null)
+            {
+                rolUsuario = usuarioActual.Rol;
+                //Mostrar usuario y rol.
+                Utilidades.MostrarUsuario(lblUsuario, usuarioActual.NombreUsuario, usuarioActual.Rol);
+            }
+            else
+            {
+                //Ocultar la etiqueta cuando se abre desde el diseñador.
+                lblUsuario.Visible = false;
+            }
 
-            //Configuracion de diseño y centrar DataGridView
+            //Leer textbox de búsqueda.
+            Utilidades.ConfigurarBusqueda(
+                btnBuscar,
+                txtBuscar,
+                this,
+                checkBox: chkEstado,
+                buscar: (texto, mostrarInactivos) =>
+                    BuscarProductos(texto, mostrarInactivos)
+            );
+
+            //Configuracion de diseño y centrar DataGridView.
             Utilidades.ConfigurarDataGridView(dgvProductos, this);
 
-            //Caracteristicas de buscar
-            Utilidades.ConfigurarBusqueda(btnBuscar, txtBuscar, this);
-
-            //Aplicar centrado a DataGrid
+            //Aplicar centrado a DataGrid.
             this.Resize += (s, e) =>
             {
                 Utilidades.ConfigurarDataGridView(dgvProductos, this);
             };
 
-            //Aplicar centrado de titulo
-            pnlEncabezado.Resize += (s, e) => Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+            //Aplicar centrado de título.
+            pnlEncabezado.Resize += (s, e) =>
+                Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+
             Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
 
-            //Aplicar centrado a GroupBox al cambiar de tamaño
+            //Aplicar centrado a GroupBox al cambiar de tamaño.
             this.Resize += (s, e) =>
             {
                 Utilidades.CentrarGroupBox(gbProducto, this);
                 Utilidades.CentrarGroupBox(gbCaracteristicas, this);
-                Utilidades.ConfigurarBusqueda(btnBuscar, txtBuscar, this);
             };
 
-            //Aplicar caracterisiticas a los botones al cambiar de tamaño 
+            //Aplicar características a los botones al cambiar de tamaño.
             this.Resize += (s, e) =>
             {
-                Utilidades.ConfigurarBotones(this,
+                Utilidades.ConfigurarBotones(
+                    this,
                     btnGuardar,
                     btnModificar,
                     btnEliminar,
                     btnLimpiar,
                     btnVolver
-                    );
+                );
             };
 
-            //Aplicar centrar a GroupBox al iniciar
+            //Aplicar centrado a GroupBox al iniciar.
             Utilidades.CentrarGroupBox(gbProducto, this);
             Utilidades.CentrarGroupBox(gbCaracteristicas, this);
 
-            //Aplicar caracterisiticas a los botones al iniciar
-            Utilidades.ConfigurarBotones(this,
+            //Aplicar características a los botones al iniciar.
+            Utilidades.ConfigurarBotones(
+                this,
                 btnGuardar,
                 btnModificar,
                 btnEliminar,
                 btnLimpiar,
-                btnVolver);
+                btnVolver
+            );
 
-            //Opciones carateristicas al cmbcategoria
+            //Opciones de características en cmbCategoria.
             cmbCategoria.Items.Add("Fruta");
             cmbCategoria.Items.Add("Hortaliza");
             cmbCategoria.Items.Add("Tuberculo");
             cmbCategoria.Items.Add("Grano");
             cmbCategoria.DropDownStyle = ComboBoxStyle.DropDownList;
 
-            //Opciones de madurez
+            //Opciones de madurez.
             cmbMadurez.Items.Add("Verde");
             cmbMadurez.Items.Add("Medio");
             cmbMadurez.Items.Add("Maduro");
             cmbMadurez.DropDownStyle = ComboBoxStyle.DropDownList;
 
-            //cmb de medidas 
-            //Carga características de la categoria al iniciar
+            //Configuración de medidas.
             cmbMedida.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            // Cargar características de la categoría al iniciar.
             cmbCategoria.SelectedIndexChanged += cmbCategoria_SelectedIndexChanged;
             cmbCategoria_SelectedIndexChanged(null, EventArgs.Empty);
 
-            //Fecha de vencimiento opcional
+            //Fecha de vencimiento opcional.
             dtpFechaVencimiento.Visible = false;
             chkTieneVencimiento.CheckedChanged += chkTieneVencimiento_CheckedChanged;
 
-            //Evitar fechas de ingreso posteriores al día actual
+            //Evitar fechas de ingreso posteriores al dia actual.
             dtpFechaIngreso.MaxDate = DateTime.Today;
             dtpFechaIngreso.ValueChanged += dtpFechaIngreso_ValueChanged;
 
-            // Configurar filtro de productos activos e inactivos.
-            Utilidades.ConfigurarFiltroEstado(chkEstado,
-                mostrarInactivos => BuscarProductos(txtBuscar.Text.Trim(), mostrarInactivos));
-
-            //Posicion de boton check
+            //Posicion del boton Check.
             Utilidades.AlinearControlDerechaEnLinea(chkEstado, txtBuscar, 240);
+
+            //Configurar permisos según el rol.
+            ConfigurarPermisos();
         }
 
-        //Accion de ocultar o mostrar las caracteristicas unicas de las hijas.
+        //Metodo configurar permisos segun el rol del usuario.
+        private void ConfigurarPermisos()
+        {
+            bool esAdministrador = rolUsuario == "Administrador";
+            bool esBodeguero = rolUsuario == "Bodeguero";
+
+            bool puedeGestionar = esAdministrador || esBodeguero;
+
+            // Registrar y modificar.
+            btnGuardar.Enabled = puedeGestionar;
+            btnModificar.Enabled = puedeGestionar;
+
+            // Solo administrador puede eliminar.
+            btnEliminar.Enabled = esAdministrador;
+
+            // Permitir limpiar los campos.
+            btnLimpiar.Enabled = true;
+        }
+
+        //Metodo ocultar o mostrar características según la categoría.
         private void cmbCategoria_SelectedIndexChanged(object? sender, EventArgs e)
         {
             bool esFruta = cmbCategoria.Text == "Fruta";
 
             Utilidades.MostrarControl(lblMadurez, esFruta);
             Utilidades.MostrarControl(cmbMadurez, esFruta);
+
             cmbMedida.Items.Clear();
 
             switch (cmbCategoria.Text)
@@ -118,35 +173,36 @@ namespace AgroAburto.Presentacion
                 case "Fruta":
                     cmbMedida.Items.AddRange(new object[]
                     {
-                "Kilogramo", "Unidad", "Caja"
+                        "Kilogramo", "Unidad", "Caja"
                     });
                     break;
 
                 case "Hortaliza":
                     cmbMedida.Items.AddRange(new object[]
                     {
-                "Kilogramo", "Ramo"
+                        "Kilogramo", "Ramo"
                     });
                     break;
 
                 case "Tuberculo":
                     cmbMedida.Items.AddRange(new object[]
                     {
-                "Kilogramo", "Caja", "Saco"
+                        "Kilogramo", "Caja", "Saco"
                     });
                     break;
 
                 case "Grano":
                     cmbMedida.Items.AddRange(new object[]
                     {
-                "Kilogramo", "Saco"
+                        "Kilogramo", "Saco"
                     });
                     break;
             }
+
             cmbMedida.SelectedIndex = -1;
         }
 
-        //Mostrar u ocultar fecha de vencimiento
+        //Metodo mostrar u ocultar fecha de vencimiento.
         private void chkTieneVencimiento_CheckedChanged(object? sender, EventArgs e)
         {
             dtpFechaVencimiento.Visible = chkTieneVencimiento.Checked;
@@ -162,7 +218,7 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        // Actualizacion fecha mínima de vencimiento cuando se da check en vencimiento
+        //Metodo actualizar fecha mínima de vencimiento.
         private void dtpFechaIngreso_ValueChanged(object? sender, EventArgs e)
         {
             if (dtpFechaIngreso.Value.Date <= dtpFechaVencimiento.MaxDate.Date)
@@ -171,33 +227,36 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Acciones de botones
+        //Metodo acciones de botones.
         private void btnVolver_Click(object sender, EventArgs e)
         {
             Utilidades.VolverAlMenu(this);
         }
 
-        //Limpiar
+        //Metodo limpiar.
         private void btnLimpiar_Click(object sender, EventArgs e)
         {
-            // Limpiar los campos
             Utilidades.LimpiarControles(gbProducto);
             Utilidades.LimpiarControles(gbCaracteristicas);
 
-            // Desmarcar fecha de vencimiento
             chkTieneVencimiento.Checked = false;
             dtpFechaVencimiento.Value = DateTime.Today;
-
-            // Ocultar fecha de vencimiento
             dtpFechaVencimiento.Visible = false;
 
-            //Actualizar las características
             cmbCategoria_SelectedIndexChanged(null, EventArgs.Empty);
+
+            idProductoSeleccionado = 0;
         }
 
-        //Guardar
+        //Metodo guardar.
         private void btnGuardar_Click(object sender, EventArgs e)
         {
+            if (rolUsuario != "Administrador" && rolUsuario != "Bodeguero")
+            {
+                MessageBox.Show("No tiene permisos para registrar productos.");
+                return;
+            }
+
             try
             {
                 if (!ValidarCampos())
@@ -205,7 +264,7 @@ namespace AgroAburto.Presentacion
 
                 Producto producto = CrearProductoBase();
 
-                //Constructor de fruta
+                //Constructor de fruta.
                 if (cmbCategoria.Text == "Fruta")
                 {
                     Fruta fruta = new Fruta(
@@ -223,10 +282,10 @@ namespace AgroAburto.Presentacion
                         cmbMadurez.Text,
                         cmbMedida.Text
                     );
-                    //Registo de fruta
+
                     productoServicio.RegistrarFruta(fruta);
                 }
-                //Constructor de hortaliza
+                //Constructor de hortaliza.
                 else if (cmbCategoria.Text == "Hortaliza")
                 {
                     Hortaliza hortaliza = new Hortaliza(
@@ -243,11 +302,10 @@ namespace AgroAburto.Presentacion
                         txtTipo.Text.Trim(),
                         cmbMedida.Text
                     );
-                    //Registro de Hortaliza
+
                     productoServicio.RegistrarHortaliza(hortaliza);
                 }
-
-                //Constructor de tuberculo
+                //Constructor de tubérculo.
                 else if (cmbCategoria.Text == "Tuberculo")
                 {
                     Tuberculo tuberculo = new Tuberculo(
@@ -264,11 +322,10 @@ namespace AgroAburto.Presentacion
                         txtTipo.Text.Trim(),
                         cmbMedida.Text
                     );
-                    //Registro de Tuberculo
+
                     productoServicio.RegistrarTuberculo(tuberculo);
                 }
-
-                //Constructor de grano
+                //Constructor de grano.
                 else if (cmbCategoria.Text == "Grano")
                 {
                     Grano grano = new Grano(
@@ -285,27 +342,25 @@ namespace AgroAburto.Presentacion
                         txtTipo.Text.Trim(),
                         cmbMedida.Text
                     );
-                    //Registo de Grano
+
                     productoServicio.RegistrarGrano(grano);
                 }
-                //Carga los productos en el formulario
+
                 CargarProductos();
 
-                //Mensaje que producto fue registrado
                 MessageBox.Show(
                     "Producto registrado correctamente.",
                     "AgroAburto",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );
-                //Limpiar despues de guardar
+
                 btnLimpiar_Click(sender, e);
             }
-            //Error de registro de producto
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Error al registrar  producto: " + ex.Message,
+                    "Error al registrar producto: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
@@ -313,25 +368,25 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Seleccionar producto de la lista
+        //Metodo seleccionar producto de la lista.
         private void dgvProductos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            //Verifica que se selecciono una fija.
             if (e.RowIndex < 0)
                 return;
-            //Obtiene el id del producto
+
             int id = Convert.ToInt32(
                 dgvProductos.Rows[e.RowIndex].Cells["Id"].Value
-                );
-            //Traer el producto original
+            );
+
             Producto? producto = productoServicio.ListarProductos()
                 .FirstOrDefault(p => p.Id == id);
-            //Comprobacion que se encontro el producto.
+
             if (producto == null)
                 return;
-            //Guardar el ID seleccionado
+
             idProductoSeleccionado = producto.Id;
-            //Cargar datos generales
+
+            // Cargar datos generales.
             txtCodigo.Text = producto.Codigo;
             txtNombre.Text = producto.Nombre;
             txtDescripcion.Text = producto.Descripcion;
@@ -340,7 +395,7 @@ namespace AgroAburto.Presentacion
             txtStock.Text = producto.Stock.ToString();
             dtpFechaIngreso.Value = producto.FechaIngreso;
 
-            //Cargar fecha de vencimiento
+            // Cargar fecha de vencimiento.
             chkTieneVencimiento.Checked = producto.FechaVencimiento.HasValue;
 
             if (producto.FechaVencimiento.HasValue)
@@ -349,7 +404,7 @@ namespace AgroAburto.Presentacion
                 dtpFechaVencimiento.Value = producto.FechaVencimiento.Value;
             }
 
-            //Cargar características especiales segun la categoria
+            // Cargar características según la categoría.
             if (producto is Fruta fruta)
             {
                 cmbCategoria.SelectedItem = "Fruta";
@@ -377,29 +432,30 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Modificar
+        //Metodo modificar.
         private void btnModificar_Click(object sender, EventArgs e)
         {
-            //Evita que se le de al boton modificar sin tener un producto seleccionado.
+            if (rolUsuario != "Administrador" && rolUsuario != "Bodeguero")
+            {
+                MessageBox.Show("No tiene permisos para modificar productos.");
+                return;
+            }
+
             if (idProductoSeleccionado == 0)
             {
                 MessageBox.Show("Seleccione un producto de la lista para modificar.");
                 return;
             }
 
-            //Verifica los campos antes de modificar que tengan datos
             if (!ValidarCampos())
                 return;
 
             try
             {
-                //Creacion del objeto base con los datos del formulario.
                 Producto producto = CrearProductoBase();
 
-                //Asignacion el ID del producto seleccionado para actualizarlo.
                 producto.Id = idProductoSeleccionado;
 
-                //Actualizacion el producto segun su categoria.
                 switch (cmbCategoria.Text)
                 {
                     case "Fruta":
@@ -472,38 +528,35 @@ namespace AgroAburto.Presentacion
                         break;
                 }
 
-                //Envia el producto al servicio para actualizarlo en la base de datos.
                 productoServicio.ActualizarProducto(producto);
 
-                //Actualiza la lista de productos.
                 CargarProductos();
 
-                //Mensaje que la modificación fue exitosa.
                 MessageBox.Show("Producto modificado correctamente.");
 
-                //Limpia los controles del formulario.
                 btnLimpiar_Click(sender, e);
             }
-
-            //Mensaje de error sino se pudo modificar
             catch (Exception ex)
             {
                 MessageBox.Show("Error al modificar el producto: " + ex.Message);
             }
-
         }
 
-        //Eliminar producto logicamente no de base, en base queda inactivo
+        //Metodo eliminar producto lógicamente.
         private void btnEliminar_Click(object sender, EventArgs e)
         {
-            //Verificacion que exista un producto seleccionado.
+            if (rolUsuario != "Administrador")
+            {
+                MessageBox.Show("Solo el administrador puede eliminar productos.");
+                return;
+            }
+
             if (idProductoSeleccionado == 0)
             {
                 MessageBox.Show("Seleccione un producto de la lista para eliminar.");
                 return;
             }
 
-            //Solicita confirmación antes de desactivar el producto.
             DialogResult respuesta = MessageBox.Show(
                 "¿Está seguro de que desea eliminar este producto?",
                 "Confirmar eliminación",
@@ -516,34 +569,21 @@ namespace AgroAburto.Presentacion
 
             try
             {
-                //Desactivacion de producto sin eliminarlo de la base de datos.
                 productoServicio.DesactivarProducto(idProductoSeleccionado);
 
-                //Actualizacion la lista de productos.
                 CargarProductos();
 
-                //Informa que la operación fue exitosa.
                 MessageBox.Show("Producto eliminado correctamente.");
 
-                //Limpia los controles del formulario.
                 btnLimpiar_Click(sender, e);
             }
-            //Mensaje si hay error al desactivar producto
             catch (Exception ex)
             {
                 MessageBox.Show("Error al eliminar el producto: " + ex.Message);
             }
         }
 
-        //Evento que se ejecuta al cargar el formulario.
-        //Se utiliza para inicializar controles, cargar información
-        //y preparar la pantalla antes de que el usuario la utilice.
-        private void FrmProductos_Load(object sender, EventArgs e)
-        {
-            CargarProductos();
-        }
-
-        //Leer los datos de producto
+        //Metodo crear los datos generales del producto.
         private Producto CrearProductoBase()
         {
             return new Producto(
@@ -562,7 +602,7 @@ namespace AgroAburto.Presentacion
             );
         }
 
-        //Cargar productos en la lista
+        //Metodo cargar productos en la lista.
         private void CargarProductos()
         {
             try
@@ -593,13 +633,10 @@ namespace AgroAburto.Presentacion
                     p.Activo
                 }).ToList();
 
-                //Cargar lista de productos.
                 dgvProductos.DataSource = lista;
 
-                //Configurar encabezados, formatos y columnas.
                 Utilidades.ConfigurarColumnasProductos(dgvProductos);
             }
-            //Mensaje si no se cargan los productos
             catch (Exception ex)
             {
                 MessageBox.Show(
@@ -611,51 +648,54 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Validar los campos en gestion de productos
+        //Metodo validar los campos.
         private bool ValidarCampos()
         {
-            //Validacion los campos de texto no esten vacidos.
             if (!Utilidades.ValidarCampoTexto(txtCodigo, "Ingrese el código del producto"))
                 return false;
+
             if (!Utilidades.ValidarCampoTexto(txtNombre, "Ingrese el nombre del producto"))
                 return false;
+
             if (!Utilidades.ValidarCampoTexto(txtPrecioCompra, "Ingrese el precio de compra"))
                 return false;
+
             if (!Utilidades.ValidarCampoTexto(txtPrecioVenta, "Ingrese el precio de venta"))
                 return false;
+
             if (!Utilidades.ValidarCampoTexto(txtStock, "Ingrese el stock del producto"))
                 return false;
+
             if (!Utilidades.ValidarCampoTexto(txtTipo, "Ingrese el tipo de producto"))
                 return false;
 
-            //Validacion escoger una categoria
             if (!Utilidades.ValidarComboBox(cmbCategoria, "Seleccione una categoría"))
                 return false;
 
-            //Validacion escoger una medida
             if (!Utilidades.ValidarComboBox(cmbMedida, "Seleccione una medida"))
                 return false;
 
-            //Validacion escoger una madurez
             if (cmbCategoria.Text == "Fruta")
             {
                 if (!Utilidades.ValidarComboBox(cmbMadurez, "Seleccione la madurez"))
                     return false;
             }
 
-            //Validacion precio de compra
-            if (!Utilidades.ValidarNumeroPositivo(txtPrecioCompra, "El precio de compra debe ser un número mayor que cero"))
+            if (!Utilidades.ValidarNumeroPositivo(
+                txtPrecioCompra,
+                "El precio de compra debe ser un número mayor que cero"))
                 return false;
 
-            //Validacion precio de venta
-            if (!Utilidades.ValidarNumeroPositivo(txtPrecioVenta, "El precio de venta debe ser un número mayor que cero"))
+            if (!Utilidades.ValidarNumeroPositivo(
+                txtPrecioVenta,
+                "El precio de venta debe ser un número mayor que cero"))
                 return false;
 
-            //Validacion del stock
-            if (!Utilidades.ValidarNumeroNoNegativo(txtStock, "La cantidad debe ser un número igual o mayor que cero"))
+            if (!Utilidades.ValidarNumeroNoNegativo(
+                txtStock,
+                "La cantidad debe ser un número igual o mayor que cero"))
                 return false;
 
-            //Validacion fecha de vencimiento si el CheckBox está marcado
             if (chkTieneVencimiento.Checked)
             {
                 if (!Utilidades.ValidarFechas(dtpFechaIngreso, dtpFechaVencimiento))
@@ -665,19 +705,24 @@ namespace AgroAburto.Presentacion
             return true;
         }
 
-        //Metodo para buscar productos.
+        //Metodo buscar productos.
         private void BuscarProductos(string texto, bool mostrarInactivos = false)
         {
             try
             {
-                var productos = productoServicio.BuscarProducto(
-                    texto,
-                    mostrarInactivos ? false : true,
-                    null
-                );
+                var productos = productoServicio.ListarProductos();
 
-                //Preparar los datos incluyendo el tipo de cada producto.
-                var lista = productos.Select(p => new
+                var filtrados = productos
+                    .Where(p => mostrarInactivos ? !p.Activo : true)
+                    .Where(p =>
+                        string.IsNullOrWhiteSpace(texto) ||
+                        p.Codigo.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                        p.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+                        (p.Descripcion ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+                    )
+                    .ToList();
+
+                var lista = filtrados.Select(p => new
                 {
                     p.Id,
                     p.Codigo,
@@ -699,19 +744,14 @@ namespace AgroAburto.Presentacion
                     p.Activo
                 }).ToList();
 
-                //Limpiar el origen anterior.
                 dgvProductos.DataSource = null;
-
-                //Cargar los resultados.
                 dgvProductos.AutoGenerateColumns = true;
                 dgvProductos.DataSource = lista;
 
-                //Configurar encabezados, formatos y columnas.
                 Utilidades.ConfigurarColumnasProductos(dgvProductos);
             }
             catch (Exception ex)
             {
-                //Mensaje si fallo la busqueda
                 MessageBox.Show(
                     "Error al buscar productos: " + ex.Message,
                     "Error",
@@ -720,6 +760,5 @@ namespace AgroAburto.Presentacion
                 );
             }
         }
-
     }
 }

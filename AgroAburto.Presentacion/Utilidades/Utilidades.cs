@@ -96,7 +96,7 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Metodo para centrar el cuadro de búsqueda y boton
+        //Metodo para configurar busqueda.
         public static void ConfigurarBusqueda(
             Button btnBuscar,
             TextBox txtBuscar,
@@ -104,7 +104,9 @@ namespace AgroAburto.Presentacion
             int anchoBoton = 120,
             int altoBoton = 42,
             int anchoTexto = 250,
-            int altoTexto = 30)
+            int altoTexto = 30,
+            CheckBox? checkBox = null,
+            Action<string, bool>? buscar = null)
         {
             int espacio = 10;
 
@@ -131,6 +133,16 @@ namespace AgroAburto.Presentacion
 
             //Centrar verticalmente el botón respecto al TextBox.
             btnBuscar.Top = txtBuscar.Top + (txtBuscar.Height - btnBuscar.Height) / 2;
+
+            if (checkBox != null && buscar != null)
+            {
+                Action actualizar = () =>
+                    buscar(txtBuscar.Text.Trim(), checkBox.Checked);
+
+                txtBuscar.TextChanged += (sender, e) => actualizar();   
+                checkBox.CheckedChanged += (sender, e) => actualizar();
+                btnBuscar.Click += (sender, e) => actualizar();
+            }
         }
 
         //Metodo para mostrar u ocultar caracteristicas
@@ -228,14 +240,14 @@ namespace AgroAburto.Presentacion
             tabla.Left = (formulario.ClientSize.Width - tabla.Width) / 2;
         }
 
-        //Metodo para búsqueda mientras se escribe.
-        public static void ConfigurarBusqueda(TextBox txtBuscar,Action<string> buscar)
-        {
-            txtBuscar.TextChanged += (sender, e) =>
-            {
-                buscar(txtBuscar.Text.Trim());
-            };
-        }
+        //Metodo para busqueda mientras se escribe.
+        //public static void ConfigurarBusqueda(TextBox txtBuscar, Action<string> buscar)
+        //{
+         //   txtBuscar.TextChanged += (sender, e) =>
+          //  {
+            //    buscar(txtBuscar.Text.Trim());
+           // };
+        //}
 
         //Metodo reutilizable para configurar las columnas del DataGridView.
         public static void ConfigurarColumnasProductos(DataGridView tabla)
@@ -269,7 +281,7 @@ namespace AgroAburto.Presentacion
         }
 
         //Metodo check de productos activos e inactivos.
-        public static void ConfigurarFiltroEstado(CheckBox checkBox,Action<bool> filtrar)
+        public static void ConfigurarFiltroEstado(CheckBox checkBox, Action<bool> filtrar)
         {
             checkBox.CheckedChanged += (sender, e) =>
             {
@@ -325,6 +337,61 @@ namespace AgroAburto.Presentacion
 
             referencia.LocationChanged += (s, e) => ajustar();
             referencia.SizeChanged += (s, e) => ajustar();
+        }
+
+        //Configuracion de permisos del menu segun el rol del usuario.
+        public static void ConfigurarPermisosMenu(
+            string rol,
+            Button btnInicio,
+            Button btnProductos,
+            Button btnClientes,
+            Button btnProveedores,
+            Button btnUsuarios,
+            Button btnVentas,
+            Button btnReportes)
+        {
+            //Ocultar todas las opciones.
+            btnInicio.Visible = false;
+            btnProductos.Visible = false;
+            btnClientes.Visible = false;
+            btnProveedores.Visible = false;
+            btnUsuarios.Visible = false;
+            btnVentas.Visible = false;
+            btnReportes.Visible = false;
+
+            //Visibles segun su roll
+            switch (rol)
+            {
+                case "Administrador":
+                    btnInicio.Visible = true;
+                    btnProductos.Visible = true;
+                    btnClientes.Visible = true;
+                    btnProveedores.Visible = true;
+                    btnUsuarios.Visible = true;
+                    btnVentas.Visible = true;
+                    btnReportes.Visible = true;
+                    break;
+
+                case "Vendedor":
+                    btnInicio.Visible = true;
+                    btnProductos.Visible = true;
+                    btnClientes.Visible = true;
+                    btnVentas.Visible = true;
+                    btnReportes.Visible = true;
+                    break;
+
+                case "Bodeguero":
+                    btnInicio.Visible = true;
+                    btnProductos.Visible = true;
+                    break;
+            }
+        }
+
+        //Mostrar usuario y rol en los formularios.
+        public static void MostrarUsuario(Label lblUsuario,string nombreUsuario,string rol)
+        {
+            lblUsuario.Text = $"{nombreUsuario} | {rol}";
+            lblUsuario.Visible = true;
         }
 
     }

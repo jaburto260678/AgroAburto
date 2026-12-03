@@ -29,6 +29,8 @@
         private void InitializeComponent()
         {
             pnlMenu = new Panel();
+            txtUsuarioLogueado = new TextBox();
+            lblUsuarioLogueado = new Label();
             flpOpciones = new FlowLayoutPanel();
             btnInicio = new Button();
             btnProductos = new Button();
@@ -37,6 +39,7 @@
             btnUsuarios = new Button();
             btnVentas = new Button();
             btnReportes = new Button();
+            btnCerrarSesion = new Button();
             lblSubtitulo = new Label();
             lblNombreSistema = new Label();
             pnlContenido = new Panel();
@@ -47,14 +50,41 @@
             // pnlMenu
             // 
             pnlMenu.BackColor = Color.FromArgb(23, 77, 53);
+            pnlMenu.Controls.Add(txtUsuarioLogueado);
+            pnlMenu.Controls.Add(lblUsuarioLogueado);
             pnlMenu.Controls.Add(flpOpciones);
             pnlMenu.Controls.Add(lblSubtitulo);
             pnlMenu.Controls.Add(lblNombreSistema);
             pnlMenu.Dock = DockStyle.Left;
             pnlMenu.Location = new Point(0, 0);
             pnlMenu.Name = "pnlMenu";
-            pnlMenu.Size = new Size(230, 603);
+            pnlMenu.Size = new Size(230, 653);
             pnlMenu.TabIndex = 0;
+            // 
+            // txtUsuarioLogueado
+            // 
+            txtUsuarioLogueado.BackColor = Color.FromArgb(23, 77, 53);
+            txtUsuarioLogueado.BorderStyle = BorderStyle.None;
+            txtUsuarioLogueado.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            txtUsuarioLogueado.ForeColor = Color.White;
+            txtUsuarioLogueado.Location = new Point(13, 117);
+            txtUsuarioLogueado.Multiline = true;
+            txtUsuarioLogueado.Name = "txtUsuarioLogueado";
+            txtUsuarioLogueado.ReadOnly = true;
+            txtUsuarioLogueado.Size = new Size(190, 50);
+            txtUsuarioLogueado.TabIndex = 4;
+            txtUsuarioLogueado.TextAlign = HorizontalAlignment.Center;
+            // 
+            // lblUsuarioLogueado
+            // 
+            lblUsuarioLogueado.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblUsuarioLogueado.ForeColor = Color.White;
+            lblUsuarioLogueado.Location = new Point(10, 85);
+            lblUsuarioLogueado.Name = "lblUsuarioLogueado";
+            lblUsuarioLogueado.Size = new Size(210, 20);
+            lblUsuarioLogueado.TabIndex = 3;
+            lblUsuarioLogueado.Text = "Usuario:";
+            lblUsuarioLogueado.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // flpOpciones
             // 
@@ -67,12 +97,13 @@
             flpOpciones.Controls.Add(btnUsuarios);
             flpOpciones.Controls.Add(btnVentas);
             flpOpciones.Controls.Add(btnReportes);
+            flpOpciones.Controls.Add(btnCerrarSesion);
             flpOpciones.FlowDirection = FlowDirection.TopDown;
-            flpOpciones.Location = new Point(0, 155);
+            flpOpciones.Location = new Point(0, 175);
             flpOpciones.Margin = new Padding(5);
             flpOpciones.Name = "flpOpciones";
             flpOpciones.Padding = new Padding(10);
-            flpOpciones.Size = new Size(230, 480);
+            flpOpciones.Size = new Size(230, 530);
             flpOpciones.TabIndex = 2;
             flpOpciones.WrapContents = false;
             // 
@@ -133,6 +164,7 @@
             btnProveedores.TabIndex = 3;
             btnProveedores.Text = "Proveedores";
             btnProveedores.UseVisualStyleBackColor = true;
+            btnProveedores.Click += btnProveedores_Click;
             // 
             // btnUsuarios
             // 
@@ -147,6 +179,7 @@
             btnUsuarios.TabIndex = 4;
             btnUsuarios.Text = "Usuarios";
             btnUsuarios.UseVisualStyleBackColor = true;
+            btnUsuarios.Click += btnUsuarios_Click;
             // 
             // btnVentas
             // 
@@ -161,6 +194,7 @@
             btnVentas.TabIndex = 5;
             btnVentas.Text = "Ventas";
             btnVentas.UseVisualStyleBackColor = true;
+            btnVentas.Click += btnVentas_Click;
             // 
             // btnReportes
             // 
@@ -176,13 +210,25 @@
             btnReportes.Text = "Reportes";
             btnReportes.UseVisualStyleBackColor = true;
             // 
+            // btnCerrarSesion
+            // 
+            btnCerrarSesion.Cursor = Cursors.Hand;
+            btnCerrarSesion.FlatStyle = FlatStyle.Flat;
+            btnCerrarSesion.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCerrarSesion.Location = new Point(13, 398);
+            btnCerrarSesion.Name = "btnCerrarSesion";
+            btnCerrarSesion.Size = new Size(190, 40);
+            btnCerrarSesion.TabIndex = 7;
+            btnCerrarSesion.Text = "Cerrar sesión";
+            btnCerrarSesion.UseVisualStyleBackColor = true;
+            // 
             // lblSubtitulo
             // 
             lblSubtitulo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblSubtitulo.AutoSize = true;
             lblSubtitulo.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSubtitulo.ForeColor = Color.White;
-            lblSubtitulo.Location = new Point(55, 63);
+            lblSubtitulo.Location = new Point(55, 50);
             lblSubtitulo.Name = "lblSubtitulo";
             lblSubtitulo.Size = new Size(117, 20);
             lblSubtitulo.TabIndex = 1;
@@ -202,9 +248,10 @@
             // pnlContenido
             // 
             pnlContenido.Dock = DockStyle.Fill;
+            pnlContenido.ForeColor = Color.White;
             pnlContenido.Location = new Point(230, 0);
             pnlContenido.Name = "pnlContenido";
-            pnlContenido.Size = new Size(752, 603);
+            pnlContenido.Size = new Size(752, 653);
             pnlContenido.TabIndex = 1;
             // 
             // FrmMenu
@@ -213,7 +260,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             BackColor = Color.WhiteSmoke;
-            ClientSize = new Size(982, 603);
+            ClientSize = new Size(982, 653);
             Controls.Add(pnlContenido);
             Controls.Add(pnlMenu);
             Location = new Point(20, 25);
@@ -241,5 +288,8 @@
         private Button btnVentas;
         private Button btnReportes;
         private Panel pnlContenido;
+        private Label lblUsuarioLogueado;
+        private Button btnCerrarSesion;
+        private TextBox txtUsuarioLogueado;
     }
 }

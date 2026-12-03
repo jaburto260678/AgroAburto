@@ -32,6 +32,7 @@
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             pnlEncabezado = new Panel();
+            lblUsuario = new Label();
             lblTitulo = new Label();
             gbProducto = new GroupBox();
             chkTieneVencimiento = new CheckBox();
@@ -78,12 +79,26 @@
             // pnlEncabezado
             // 
             pnlEncabezado.BackColor = Color.DarkGreen;
+            pnlEncabezado.Controls.Add(lblUsuario);
             pnlEncabezado.Controls.Add(lblTitulo);
             pnlEncabezado.Dock = DockStyle.Top;
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Name = "pnlEncabezado";
             pnlEncabezado.Size = new Size(1161, 65);
             pnlEncabezado.TabIndex = 0;
+            // 
+            // lblUsuario
+            // 
+            lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblUsuario.AutoSize = true;
+            lblUsuario.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblUsuario.ForeColor = Color.White;
+            lblUsuario.Location = new Point(1050, 26);
+            lblUsuario.Name = "lblUsuario";
+            lblUsuario.Size = new Size(50, 20);
+            lblUsuario.TabIndex = 22;
+            lblUsuario.Text = "label1";
+            lblUsuario.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblTitulo
             // 
@@ -118,7 +133,7 @@
             gbProducto.Controls.Add(lblNombre);
             gbProducto.Controls.Add(lblCodigo);
             gbProducto.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            gbProducto.Location = new Point(-127, 87);
+            gbProducto.Location = new Point(-160, 87);
             gbProducto.Name = "gbProducto";
             gbProducto.Size = new Size(1100, 380);
             gbProducto.TabIndex = 1;
@@ -313,7 +328,7 @@
             gbCaracteristicas.Controls.Add(lblMedida);
             gbCaracteristicas.Controls.Add(lblTipo);
             gbCaracteristicas.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            gbCaracteristicas.Location = new Point(-127, 486);
+            gbCaracteristicas.Location = new Point(-160, 486);
             gbCaracteristicas.Name = "gbCaracteristicas";
             gbCaracteristicas.Size = new Size(1100, 150);
             gbCaracteristicas.TabIndex = 7;
@@ -497,7 +512,7 @@
             chkEstado.AutoSize = true;
             chkEstado.BackColor = SystemColors.ControlLight;
             chkEstado.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            chkEstado.Location = new Point(808, 724);
+            chkEstado.Location = new Point(745, 724);
             chkEstado.Name = "chkEstado";
             chkEstado.Size = new Size(125, 32);
             chkEstado.TabIndex = 11;
@@ -529,7 +544,6 @@
             Name = "FrmProductos";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Gestión de productos";
-            Load += FrmProductos_Load;
             pnlEncabezado.ResumeLayout(false);
             pnlEncabezado.PerformLayout();
             gbProducto.ResumeLayout(false);
@@ -581,5 +595,6 @@
         private Button btnBuscar;
         private TextBox txtBuscar;
         private CheckBox chkEstado;
+        private Label lblUsuario;
     }
 }
