@@ -226,6 +226,9 @@ namespace AgroAburto.Presentacion
             tabla.MultiSelect = false;
             tabla.RowHeadersVisible = false;
 
+            //Configurar encabezados en negrita.
+            ConfigurarEstiloEncabezados(tabla);
+
             //Barra de desplazamiento vertical y mostrar la horizontal.
             tabla.ScrollBars = ScrollBars.Both;
 
@@ -239,15 +242,6 @@ namespace AgroAburto.Presentacion
             // Centrar horizontalmente el DataGridView.
             tabla.Left = (formulario.ClientSize.Width - tabla.Width) / 2;
         }
-
-        //Metodo para busqueda mientras se escribe.
-        //public static void ConfigurarBusqueda(TextBox txtBuscar, Action<string> buscar)
-        //{
-         //   txtBuscar.TextChanged += (sender, e) =>
-          //  {
-            //    buscar(txtBuscar.Text.Trim());
-           // };
-        //}
 
         //Metodo reutilizable para configurar las columnas del DataGridView.
         public static void ConfigurarColumnasProductos(DataGridView tabla)
@@ -278,6 +272,8 @@ namespace AgroAburto.Presentacion
             tabla.Columns["FechaIngreso"].DefaultCellStyle.Format = "dd/MM/yyyy";
             tabla.Columns["FechaVencimiento"].DefaultCellStyle.Format = "dd/MM/yyyy";
 
+            // Estilo de Encabezados
+            ConfigurarEstiloEncabezados(tabla);
         }
 
         //Metodo check de productos activos e inactivos.
@@ -392,6 +388,14 @@ namespace AgroAburto.Presentacion
         {
             lblUsuario.Text = $"{nombreUsuario} | {rol}";
             lblUsuario.Visible = true;
+        }
+
+        //Configurar estilo de los encabezados.
+        public static void ConfigurarEstiloEncabezados(DataGridView tabla)
+        {
+            tabla.EnableHeadersVisualStyles = false;
+            tabla.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Bold);
         }
 
     }

@@ -2,6 +2,7 @@
 using AgroAburto.Entidades;
 using AgroAburto.Negocio.Servicios;
 using System;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -55,54 +56,12 @@ namespace AgroAburto.Presentacion
                     BuscarProductos(texto, mostrarInactivos)
             );
 
-            //Configuracion de diseño y centrar DataGridView.
-            Utilidades.ConfigurarDataGridView(dgvProductos, this);
+            //Desactivar el desplazamiento del formulario al mostrarse dentro del menu.
+            this.AutoScroll = false;
 
-            //Aplicar centrado a DataGrid.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.ConfigurarDataGridView(dgvProductos, this);
-            };
-
-            //Aplicar centrado de título.
-            pnlEncabezado.Resize += (s, e) =>
-                Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
-
-            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
-
-            //Aplicar centrado a GroupBox al cambiar de tamaño.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.CentrarGroupBox(gbProducto, this);
-                Utilidades.CentrarGroupBox(gbCaracteristicas, this);
-            };
-
-            //Aplicar características a los botones al cambiar de tamaño.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.ConfigurarBotones(
-                    this,
-                    btnGuardar,
-                    btnModificar,
-                    btnEliminar,
-                    btnLimpiar,
-                    btnVolver
-                );
-            };
-
-            //Aplicar centrado a GroupBox al iniciar.
-            Utilidades.CentrarGroupBox(gbProducto, this);
-            Utilidades.CentrarGroupBox(gbCaracteristicas, this);
-
-            //Aplicar características a los botones al iniciar.
-            Utilidades.ConfigurarBotones(
-                this,
-                btnGuardar,
-                btnModificar,
-                btnEliminar,
-                btnLimpiar,
-                btnVolver
-            );
+            //Adaptar el diseño al tamaño disponible.
+            this.Resize += (s, e) => ConfigurarDisenoResponsivo();
+            pnlEncabezado.Resize += (s, e) => AjustarEncabezado();
 
             //Opciones de características en cmbCategoria.
             cmbCategoria.Items.Add("Fruta");
@@ -132,11 +91,209 @@ namespace AgroAburto.Presentacion
             dtpFechaIngreso.MaxDate = DateTime.Today;
             dtpFechaIngreso.ValueChanged += dtpFechaIngreso_ValueChanged;
 
-            //Posicion del boton Check.
-            Utilidades.AlinearControlDerechaEnLinea(chkEstado, txtBuscar, 240);
-
             //Configurar permisos según el rol.
             ConfigurarPermisos();
+
+            //Aplicar distribución adaptable inicial.
+            ConfigurarDisenoResponsivo();
+        }
+
+
+        //Metodo para adaptar los controles al espacio disponible.
+        private void ConfigurarDisenoResponsivo()
+        {
+            SuspendLayout();
+
+            try
+            {
+                int ancho = ClientSize.Width;
+                int alto = ClientSize.Height;
+
+                if (ancho <= 0 || alto <= 0)
+                    return;
+
+                //Encabezado.
+                pnlEncabezado.Height = 58;
+                AjustarEncabezado();
+
+                //Distribucion del formulario de datos generales.
+                int margen = 12;
+                int anchoGrupo = Math.Max(300, ancho - (margen * 2));
+                int anchoInterior = anchoGrupo - 36;
+                int separacionColumnas = 8;
+                int anchoColumna = (anchoInterior - (separacionColumnas * 2)) / 3;
+                int anchoCampo = Math.Max(100, anchoColumna - 6);
+
+                int x1 = 18;
+                int x2 = x1 + anchoColumna + separacionColumnas;
+                int x3 = x2 + anchoColumna + separacionColumnas;
+
+                int altoProducto = 252;
+                int yProducto = pnlEncabezado.Bottom + 7;
+
+                gbProducto.Dock = DockStyle.None;
+                gbProducto.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                gbProducto.Location = new Point(margen, yProducto);
+                gbProducto.Size = new Size(anchoGrupo, altoProducto);
+                gbProducto.ForeColor = Color.Black;
+
+                //Primera fila.
+                lblCodigo.Location = new Point(x1, 24);
+                txtCodigo.Location = new Point(x1, 46);
+                txtCodigo.Size = new Size(anchoCampo, 27);
+
+                lblNombre.Location = new Point(x2, 24);
+                txtNombre.Location = new Point(x2, 46);
+                txtNombre.Size = new Size(anchoCampo, 27);
+
+                lblCategoria.Location = new Point(x3, 24);
+                cmbCategoria.Location = new Point(x3, 46);
+                cmbCategoria.Size = new Size(anchoCampo, 27);
+
+                //Segunda fila.
+                lblPrecioVenta.Location = new Point(x1, 80);
+                txtPrecioVenta.Location = new Point(x1, 102);
+                txtPrecioVenta.Size = new Size(anchoCampo, 27);
+
+                lblPrecioCompra.Location = new Point(x2, 80);
+                txtPrecioCompra.Location = new Point(x2, 102);
+                txtPrecioCompra.Size = new Size(anchoCampo, 27);
+
+                lblStock.Location = new Point(x3, 80);
+                txtStock.Location = new Point(x3, 102);
+                txtStock.Size = new Size(anchoCampo, 27);
+
+                //Tercera fila: fechas y opción de vencimiento.
+                lblFechaIngreso.Location = new Point(x1, 136);
+                dtpFechaIngreso.Location = new Point(x1, 158);
+                dtpFechaIngreso.Size = new Size(anchoCampo, 27);
+
+                chkTieneVencimiento.Location = new Point(x2, 161);
+                chkTieneVencimiento.Size = new Size(anchoColumna, 27);
+                chkTieneVencimiento.AutoSize = false;
+                chkTieneVencimiento.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+
+                lblFechaVencimiento.Location = new Point(x3, 136);
+                dtpFechaVencimiento.Location = new Point(x3, 158);
+                dtpFechaVencimiento.Size = new Size(anchoCampo, 27);
+
+                //Descripción.
+                lblDescripcion.Location = new Point(x1, 190);
+                txtDescripcion.Location = new Point(x1, 212);
+                txtDescripcion.Size = new Size(anchoInterior, 31);
+                txtDescripcion.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+                //Características específicas según el tipo de producto.
+                int yCaracteristicas = gbProducto.Bottom + 7;
+                int altoCaracteristicas = 78;
+
+                gbCaracteristicas.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                gbCaracteristicas.Location = new Point(margen, yCaracteristicas);
+                gbCaracteristicas.Size = new Size(anchoGrupo, altoCaracteristicas);
+                gbCaracteristicas.ForeColor = Color.Black;
+
+                lblTipo.Location = new Point(x1, 19);
+                txtTipo.Location = new Point(x1, 41);
+                txtTipo.Size = new Size(anchoCampo, 27);
+
+                lblMedida.Location = new Point(x2, 19);
+                cmbMedida.Location = new Point(x2, 41);
+                cmbMedida.Size = new Size(anchoCampo, 27);
+
+                lblMadurez.Location = new Point(x3, 19);
+                cmbMadurez.Location = new Point(x3, 41);
+                cmbMadurez.Size = new Size(anchoCampo, 27);
+
+                //Botones de acciones.
+                int yBotones = gbCaracteristicas.Bottom + 8;
+                int anchoBoton = Math.Min(108, Math.Max(90, (ancho - 64) / 5));
+                int altoBoton = 38;
+                int espacioBotones = 7;
+
+                Button[] botones =
+                {
+                    btnGuardar,
+                    btnModificar,
+                    btnEliminar,
+                    btnLimpiar,
+                    btnVolver
+                };
+
+                int anchoTotalBotones =
+                    (anchoBoton * botones.Length) +
+                    (espacioBotones * (botones.Length - 1));
+                int inicioBotones = Math.Max(8, (ancho - anchoTotalBotones) / 2);
+
+                foreach (Button boton in botones)
+                {
+                    boton.Size = new Size(anchoBoton, altoBoton);
+                    boton.Location = new Point(inicioBotones, yBotones);
+                    boton.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                    inicioBotones += anchoBoton + espacioBotones;
+                }
+
+                //Búsqueda y filtro de productos.
+                int yBusqueda = yBotones + altoBoton + 8;
+                btnBuscar.Location = new Point(margen, yBusqueda);
+                btnBuscar.Size = new Size(100, 32);
+                btnBuscar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+                int anchoBusqueda = Math.Min(240, Math.Max(140, ancho - 300));
+                txtBuscar.Location = new Point(btnBuscar.Right + 8, yBusqueda);
+                txtBuscar.Size = new Size(anchoBusqueda, 32);
+                txtBuscar.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+                chkEstado.AutoSize = true;
+                chkEstado.Location = new Point(
+                    Math.Max(txtBuscar.Right + 12, ancho - chkEstado.Width - margen),
+                    yBusqueda + 2);
+
+                //Tabla: utiliza todo el espacio vertical restante.
+                int yTabla = yBusqueda + 40;
+                dgvProductos.Anchor = AnchorStyles.Top |
+                                     AnchorStyles.Bottom |
+                                     AnchorStyles.Left |
+                                     AnchorStyles.Right;
+                dgvProductos.Location = new Point(margen, yTabla);
+                dgvProductos.Size = new Size(
+                    anchoGrupo,
+                    Math.Max(90, alto - yTabla - 150));
+                dgvProductos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                dgvProductos.ScrollBars = ScrollBars.Both;
+                dgvProductos.ReadOnly = true;
+                dgvProductos.RowHeadersVisible = false;
+
+                //Contraste uniforme en las etiquetas del formulario.
+                Label[] etiquetas =
+                {
+                    lblCodigo, lblNombre, lblCategoria,
+                    lblPrecioVenta, lblPrecioCompra, lblStock,
+                    lblFechaIngreso, lblFechaVencimiento, lblDescripcion,
+                    lblTipo, lblMedida, lblMadurez
+                };
+
+                foreach (Label etiqueta in etiquetas)
+                    etiqueta.ForeColor = Color.Black;
+            }
+            finally
+            {
+                ResumeLayout(true);
+            }
+        }
+
+        //Metodo para ajustar título y usuario en el encabezado.
+        private void AjustarEncabezado()
+        {
+            lblTitulo.ForeColor = Color.White;
+            lblTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            lblUsuario.ForeColor = Color.White;
+
+            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+
+            lblUsuario.Left = Math.Max(
+                8,
+                pnlEncabezado.ClientSize.Width - lblUsuario.Width - 12);
+            lblUsuario.Top = (pnlEncabezado.ClientSize.Height - lblUsuario.Height) / 2;
         }
 
         //Metodo configurar permisos segun el rol del usuario.
@@ -384,6 +541,20 @@ namespace AgroAburto.Presentacion
             if (producto == null)
                 return;
 
+            //No permitir utilizar productos que ya fueron eliminados.
+            if (!producto.Activo)
+            {
+                btnLimpiar_Click(sender, e);
+
+                MessageBox.Show(
+                    "Este registro está eliminado y no se puede usar",
+                    "Producto inactivo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
             idProductoSeleccionado = producto.Id;
 
             // Cargar datos generales.
@@ -447,11 +618,29 @@ namespace AgroAburto.Presentacion
                 return;
             }
 
-            if (!ValidarCampos())
-                return;
-
             try
             {
+                //Verificar nuevamente el estado antes de modificar.
+                Producto? productoActual = productoServicio.ListarProductos()
+                    .FirstOrDefault(p => p.Id == idProductoSeleccionado);
+
+                if (productoActual == null || !productoActual.Activo)
+                {
+                    idProductoSeleccionado = 0;
+                    btnLimpiar_Click(sender, e);
+
+                    MessageBox.Show(
+                        "Este registro está eliminado y no se puede usar",
+                        "Producto inactivo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+
+                if (!ValidarCampos())
+                    return;
+
                 Producto producto = CrearProductoBase();
 
                 producto.Id = idProductoSeleccionado;
@@ -759,6 +948,16 @@ namespace AgroAburto.Presentacion
                     MessageBoxIcon.Error
                 );
             }
+        }
+
+        private void gbProducto_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void FrmProductos_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

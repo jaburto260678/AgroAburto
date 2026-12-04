@@ -28,7 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmVentas));
             pnlEncabezado = new Panel();
+            lblUsuario = new Label();
             lblTitulo = new Label();
             gbDatosVenta = new GroupBox();
             dtpFechaVenta = new DateTimePicker();
@@ -69,7 +71,6 @@
             btnModificar = new Button();
             btnAceptar = new Button();
             btnBuscar = new Button();
-            lblUsuario = new Label();
             pnlEncabezado.SuspendLayout();
             gbDatosVenta.SuspendLayout();
             gbCliente.SuspendLayout();
@@ -86,10 +87,23 @@
             pnlEncabezado.Controls.Add(lblUsuario);
             pnlEncabezado.Controls.Add(lblTitulo);
             pnlEncabezado.Dock = DockStyle.Top;
+            pnlEncabezado.ForeColor = Color.Black;
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Name = "pnlEncabezado";
             pnlEncabezado.Size = new Size(1182, 65);
-            pnlEncabezado.TabIndex = 22;
+            pnlEncabezado.TabIndex = 0;
+            // 
+            // lblUsuario
+            // 
+            lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblUsuario.AutoSize = true;
+            lblUsuario.ForeColor = Color.White;
+            lblUsuario.Location = new Point(1050, 26);
+            lblUsuario.Name = "lblUsuario";
+            lblUsuario.Size = new Size(50, 20);
+            lblUsuario.TabIndex = 4;
+            lblUsuario.Text = "label1";
+            lblUsuario.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblTitulo
             // 
@@ -103,7 +117,7 @@
             // 
             // gbDatosVenta
             // 
-            gbDatosVenta.BackColor = Color.LightSteelBlue;
+            gbDatosVenta.BackColor = Color.Transparent;
             gbDatosVenta.Controls.Add(dtpFechaVenta);
             gbDatosVenta.Controls.Add(lblNumeroVenta);
             gbDatosVenta.Controls.Add(txtNumeroVenta);
@@ -111,7 +125,7 @@
             gbDatosVenta.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
             gbDatosVenta.Location = new Point(20, 99);
             gbDatosVenta.Name = "gbDatosVenta";
-            gbDatosVenta.Size = new Size(1100, 104);
+            gbDatosVenta.Size = new Size(1100, 105);
             gbDatosVenta.TabIndex = 34;
             gbDatosVenta.TabStop = false;
             gbDatosVenta.Text = "Datos de la venta";
@@ -119,7 +133,7 @@
             // dtpFechaVenta
             // 
             dtpFechaVenta.Enabled = false;
-            dtpFechaVenta.Location = new Point(446, 52);
+            dtpFechaVenta.Location = new Point(792, 52);
             dtpFechaVenta.MaxDate = new DateTime(2026, 11, 27, 0, 0, 0, 0);
             dtpFechaVenta.MinDate = new DateTime(2026, 11, 27, 0, 0, 0, 0);
             dtpFechaVenta.Name = "dtpFechaVenta";
@@ -147,7 +161,7 @@
             // lblFechaVenta
             // 
             lblFechaVenta.AutoSize = true;
-            lblFechaVenta.Location = new Point(446, 26);
+            lblFechaVenta.Location = new Point(792, 26);
             lblFechaVenta.Name = "lblFechaVenta";
             lblFechaVenta.Size = new Size(60, 23);
             lblFechaVenta.TabIndex = 2;
@@ -155,7 +169,7 @@
             // 
             // gbCliente
             // 
-            gbCliente.BackColor = Color.LightSteelBlue;
+            gbCliente.BackColor = Color.Transparent;
             gbCliente.Controls.Add(txtTelefonoCliente);
             gbCliente.Controls.Add(lblTelefonoCliente);
             gbCliente.Controls.Add(txtCedulaCliente);
@@ -225,7 +239,7 @@
             // gbProductos
             // 
             gbProductos.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            gbProductos.BackColor = Color.LightSteelBlue;
+            gbProductos.BackColor = Color.Transparent;
             gbProductos.Controls.Add(btnAgregar);
             gbProductos.Controls.Add(nudCantidad);
             gbProductos.Controls.Add(lblCantidad);
@@ -352,7 +366,7 @@
             // gbDetalleVenta
             // 
             gbDetalleVenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            gbDetalleVenta.BackColor = Color.LightSteelBlue;
+            gbDetalleVenta.BackColor = Color.Transparent;
             gbDetalleVenta.Controls.Add(dgvDetalleVenta);
             gbDetalleVenta.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
             gbDetalleVenta.Location = new Point(20, 515);
@@ -367,6 +381,7 @@
             dgvDetalleVenta.AllowUserToAddRows = false;
             dgvDetalleVenta.AllowUserToDeleteRows = false;
             dgvDetalleVenta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDetalleVenta.BackgroundColor = Color.FromArgb(232, 245, 233);
             dgvDetalleVenta.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvDetalleVenta.Location = new Point(18, 39);
             dgvDetalleVenta.MultiSelect = false;
@@ -381,7 +396,7 @@
             // gbResumenVenta
             // 
             gbResumenVenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            gbResumenVenta.BackColor = Color.LightSteelBlue;
+            gbResumenVenta.BackColor = Color.Transparent;
             gbResumenVenta.Controls.Add(txtTotal);
             gbResumenVenta.Controls.Add(lblTotal);
             gbResumenVenta.Controls.Add(txtIVA);
@@ -473,7 +488,7 @@
             btnLimpiar.Name = "btnLimpiar";
             btnLimpiar.Size = new Size(120, 42);
             btnLimpiar.TabIndex = 42;
-            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.Text = "Cancelar";
             btnLimpiar.UseVisualStyleBackColor = false;
             // 
             // btnEliminar
@@ -528,22 +543,12 @@
             btnBuscar.Text = "Buscar";
             btnBuscar.UseVisualStyleBackColor = false;
             // 
-            // lblUsuario
-            // 
-            lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblUsuario.AutoSize = true;
-            lblUsuario.ForeColor = Color.White;
-            lblUsuario.Location = new Point(1050, 26);
-            lblUsuario.Name = "lblUsuario";
-            lblUsuario.Size = new Size(50, 20);
-            lblUsuario.TabIndex = 4;
-            lblUsuario.Text = "label1";
-            lblUsuario.TextAlign = ContentAlignment.MiddleRight;
-            // 
             // FrmVentas
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1182, 1053);
             Controls.Add(btnBuscar);
             Controls.Add(btnVolver);
@@ -557,6 +562,7 @@
             Controls.Add(gbCliente);
             Controls.Add(gbDatosVenta);
             Controls.Add(pnlEncabezado);
+            DoubleBuffered = true;
             Name = "FrmVentas";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "FrmVentas";

@@ -28,9 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmProductos));
             pnlEncabezado = new Panel();
             lblUsuario = new Label();
             lblTitulo = new Label();
@@ -84,7 +82,7 @@
             pnlEncabezado.Dock = DockStyle.Top;
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Name = "pnlEncabezado";
-            pnlEncabezado.Size = new Size(1161, 65);
+            pnlEncabezado.Size = new Size(1182, 65);
             pnlEncabezado.TabIndex = 0;
             // 
             // lblUsuario
@@ -93,7 +91,7 @@
             lblUsuario.AutoSize = true;
             lblUsuario.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblUsuario.ForeColor = Color.White;
-            lblUsuario.Location = new Point(1050, 26);
+            lblUsuario.Location = new Point(1071, 26);
             lblUsuario.Name = "lblUsuario";
             lblUsuario.Size = new Size(50, 20);
             lblUsuario.TabIndex = 22;
@@ -103,16 +101,18 @@
             // lblTitulo
             // 
             lblTitulo.AutoSize = true;
+            lblTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTitulo.ForeColor = Color.White;
             lblTitulo.Location = new Point(455, 9);
             lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(382, 41);
+            lblTitulo.Size = new Size(316, 35);
             lblTitulo.TabIndex = 0;
             lblTitulo.Text = "GESTIÓN DE PRODUCTOS";
             // 
             // gbProducto
             // 
-            gbProducto.Anchor = AnchorStyles.Top;
-            gbProducto.BackColor = Color.LightSteelBlue;
+            gbProducto.BackColor = Color.Transparent;
+            gbProducto.BackgroundImageLayout = ImageLayout.Stretch;
             gbProducto.Controls.Add(chkTieneVencimiento);
             gbProducto.Controls.Add(txtDescripcion);
             gbProducto.Controls.Add(lblDescripcion);
@@ -132,13 +132,15 @@
             gbProducto.Controls.Add(lblPrecioCompra);
             gbProducto.Controls.Add(lblNombre);
             gbProducto.Controls.Add(lblCodigo);
+            gbProducto.Dock = DockStyle.Fill;
             gbProducto.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            gbProducto.Location = new Point(-160, 87);
+            gbProducto.Location = new Point(0, 65);
             gbProducto.Name = "gbProducto";
-            gbProducto.Size = new Size(1100, 380);
+            gbProducto.Size = new Size(1182, 735);
             gbProducto.TabIndex = 1;
             gbProducto.TabStop = false;
             gbProducto.Text = "Datos del producto";
+            gbProducto.Enter += gbProducto_Enter;
             // 
             // chkTieneVencimiento
             // 
@@ -178,16 +180,18 @@
             // 
             // dtpFechaVencimiento
             // 
+            dtpFechaVencimiento.Font = new Font("Segoe UI", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             dtpFechaVencimiento.Location = new Point(807, 225);
             dtpFechaVencimiento.Name = "dtpFechaVencimiento";
-            dtpFechaVencimiento.Size = new Size(250, 30);
+            dtpFechaVencimiento.Size = new Size(250, 25);
             dtpFechaVencimiento.TabIndex = 17;
             // 
             // dtpFechaIngreso
             // 
+            dtpFechaIngreso.Font = new Font("Segoe UI", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             dtpFechaIngreso.Location = new Point(42, 225);
             dtpFechaIngreso.Name = "dtpFechaIngreso";
-            dtpFechaIngreso.Size = new Size(250, 30);
+            dtpFechaIngreso.Size = new Size(250, 25);
             dtpFechaIngreso.TabIndex = 16;
             // 
             // lblFechaIngreso
@@ -295,7 +299,7 @@
             // lblCodigo
             // 
             lblCodigo.AutoSize = true;
-            lblCodigo.BackColor = Color.LightSteelBlue;
+            lblCodigo.BackColor = Color.Transparent;
             lblCodigo.ForeColor = Color.Black;
             lblCodigo.Location = new Point(42, 44);
             lblCodigo.Name = "lblCodigo";
@@ -319,8 +323,7 @@
             // 
             // gbCaracteristicas
             // 
-            gbCaracteristicas.Anchor = AnchorStyles.Top;
-            gbCaracteristicas.BackColor = Color.LightSteelBlue;
+            gbCaracteristicas.BackColor = Color.Transparent;
             gbCaracteristicas.Controls.Add(cmbMedida);
             gbCaracteristicas.Controls.Add(cmbMadurez);
             gbCaracteristicas.Controls.Add(txtTipo);
@@ -328,9 +331,9 @@
             gbCaracteristicas.Controls.Add(lblMedida);
             gbCaracteristicas.Controls.Add(lblTipo);
             gbCaracteristicas.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            gbCaracteristicas.Location = new Point(-160, 486);
+            gbCaracteristicas.Location = new Point(-160, 485);
             gbCaracteristicas.Name = "gbCaracteristicas";
-            gbCaracteristicas.Size = new Size(1100, 150);
+            gbCaracteristicas.Size = new Size(1100, 151);
             gbCaracteristicas.TabIndex = 7;
             gbCaracteristicas.TabStop = false;
             gbCaracteristicas.Text = "Características adicionales";
@@ -397,7 +400,7 @@
             btnLimpiar.Name = "btnLimpiar";
             btnLimpiar.Size = new Size(120, 42);
             btnLimpiar.TabIndex = 5;
-            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.Text = "Cancelar";
             btnLimpiar.UseVisualStyleBackColor = false;
             btnLimpiar.Click += btnLimpiar_Click;
             // 
@@ -448,40 +451,16 @@
             dgvProductos.AllowUserToAddRows = false;
             dgvProductos.AllowUserToDeleteRows = false;
             dgvProductos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvProductos.BackgroundColor = Color.LightSteelBlue;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            dgvProductos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dgvProductos.BackgroundColor = Color.FromArgb(232, 245, 233);
             dgvProductos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = SystemColors.Window;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle2.ForeColor = Color.Black;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            dgvProductos.DefaultCellStyle = dataGridViewCellStyle2;
             dgvProductos.Location = new Point(-83, 784);
             dgvProductos.MultiSelect = false;
             dgvProductos.Name = "dgvProductos";
             dgvProductos.ReadOnly = true;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            dgvProductos.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgvProductos.RowHeadersVisible = false;
             dgvProductos.RowHeadersWidth = 51;
             dgvProductos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvProductos.Size = new Size(1100, 325);
+            dgvProductos.Size = new Size(1100, 250);
             dgvProductos.TabIndex = 8;
             dgvProductos.CellClick += dgvProductos_CellClick;
             // 
@@ -510,7 +489,7 @@
             // 
             chkEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             chkEstado.AutoSize = true;
-            chkEstado.BackColor = SystemColors.ControlLight;
+            chkEstado.BackColor = Color.Transparent;
             chkEstado.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             chkEstado.Location = new Point(745, 724);
             chkEstado.Name = "chkEstado";
@@ -521,11 +500,10 @@
             // 
             // FrmProductos
             // 
-            AutoScaleDimensions = new SizeF(18F, 41F);
-            AutoScaleMode = AutoScaleMode.Font;
-            AutoScroll = true;
-            AutoScrollMinSize = new Size(0, 1200);
-            ClientSize = new Size(1182, 1153);
+            AutoScaleMode = AutoScaleMode.None;
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
+            ClientSize = new Size(1182, 800);
             Controls.Add(chkEstado);
             Controls.Add(txtBuscar);
             Controls.Add(btnBuscar);
@@ -538,12 +516,14 @@
             Controls.Add(btnGuardar);
             Controls.Add(gbProducto);
             Controls.Add(pnlEncabezado);
-            Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            DoubleBuffered = true;
+            Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             ForeColor = Color.Black;
             Margin = new Padding(7, 6, 7, 6);
             Name = "FrmProductos";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Gestión de productos";
+            Load += FrmProductos_Load;
             pnlEncabezado.ResumeLayout(false);
             pnlEncabezado.PerformLayout();
             gbProducto.ResumeLayout(false);

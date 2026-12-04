@@ -43,7 +43,7 @@ namespace AgroAburto.Presentacion
         //Producto que se encuentra en edición.
         private int? productoEnEdicionId = null;
 
-        //Constructor del formulario
+        //Constructor vacio del formulario
         public FrmVentas()
         {
             InitializeComponent();
@@ -52,7 +52,7 @@ namespace AgroAburto.Presentacion
             ConfigurarFormulario();
         }
 
-        // Constructor que recibe el usuario actual.
+        //Constructor que recibe el usuario actual.
         public FrmVentas(Usuario usuario) : this()
         {
             usuarioActual = usuario;
@@ -66,6 +66,7 @@ namespace AgroAburto.Presentacion
                     lblUsuario,
                     usuarioActual.NombreUsuario,
                     usuarioActual.Rol);
+                AjustarEncabezado();
             }
             else
             {
@@ -87,6 +88,7 @@ namespace AgroAburto.Presentacion
             btnLimpiar.Click += btnLimpiar_Click;
             btnBuscar.Click += btnBuscar_Click;
             btnModificar.Click += btnModificarFactura_Click;
+            btnEliminar.Click += btnEliminarFactura_Click;
 
             // Cargar clientes y productos al abrir.
             this.Load += FrmVentas_Load;
@@ -96,30 +98,15 @@ namespace AgroAburto.Presentacion
         private void ConfigurarFormulario()
         {
             //Configurar título del formulario
-            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+            pnlEncabezado.Dock = DockStyle.Top;
+            pnlEncabezado.Height = 58;
 
-            //Centrar título cuando cambie el tamaño del panel
-            pnlEncabezado.Resize += (s, e) =>
-            {
-                Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
-            };
+            //Ajustar título y usuario cuando cambie el tamaño del encabezado.
+            pnlEncabezado.Resize += (s, e) => AjustarEncabezado();
 
             //Centrar los GroupBox
-            Utilidades.CentrarGroupBox(gbDatosVenta, this);
-            Utilidades.CentrarGroupBox(gbCliente, this);
-            Utilidades.CentrarGroupBox(gbProductos, this);
-            Utilidades.CentrarGroupBox(gbDetalleVenta, this);
-            Utilidades.CentrarGroupBox(gbResumenVenta, this);
-
             //Mantener centrados los GroupBox al cambiar el tamaño
-            this.Resize += (s, e) =>
-            {
-                Utilidades.CentrarGroupBox(gbDatosVenta, this);
-                Utilidades.CentrarGroupBox(gbCliente, this);
-                Utilidades.CentrarGroupBox(gbProductos, this);
-                Utilidades.CentrarGroupBox(gbDetalleVenta, this);
-                Utilidades.CentrarGroupBox(gbResumenVenta, this);
-            };
+            this.Resize += (s, e) => ConfigurarDisenoResponsivo();
 
             //Configurar DataGridView
             ConfigurarTablaDetalle();
@@ -180,13 +167,218 @@ namespace AgroAburto.Presentacion
             txtSubtotal.Text = "0.00";
             txtIVA.Text = "0.00";
             txtTotal.Text = "0.00";
+
+            //Permitir desplazamiento cuando el formulario tenga poca altura.
+            AutoScroll = false;
+            ConfigurarDisenoResponsivo();
         }
 
-        //Configurar la tabla de detalles dentro del GroupBox.
+        //Metodo para ajustar titulo y usuario dentro del encabezado.
+        private void AjustarEncabezado()
+        {
+            if (pnlEncabezado == null || lblTitulo == null || lblUsuario == null)
+                return;
+
+            lblTitulo.ForeColor = Color.White;
+            lblTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            lblUsuario.ForeColor = Color.White;
+
+            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+
+            if (lblUsuario.Visible)
+            {
+                lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                lblUsuario.Left = Math.Max(
+                    8,
+                    pnlEncabezado.ClientSize.Width - lblUsuario.Width - 12);
+                lblUsuario.Top =
+                    (pnlEncabezado.ClientSize.Height - lblUsuario.Height) / 2;
+            }
+        }
+
+        //Metodo que adapta los controles al tamaño del formulario.
+        private void ConfigurarDisenoResponsivo()
+        {
+            if (pnlEncabezado == null || gbDatosVenta == null ||
+                gbCliente == null || gbProductos == null ||
+                gbDetalleVenta == null || gbResumenVenta == null)
+                return;
+
+            int ancho = ClientSize.Width;
+            int alto = ClientSize.Height;
+            if (ancho <= 0 || alto <= 0)
+                return;
+
+            //Encabezado ocupa todo el ancho disponible.
+            pnlEncabezado.Dock = DockStyle.Top;
+            pnlEncabezado.Height = 58;
+            AjustarEncabezado();
+
+            int margen = 10;
+            int anchoGrupo = Math.Max(300, ancho - (margen * 2));
+            int anchoInterior = anchoGrupo - 36;
+            int separacion = 8;
+            int anchoColumna = Math.Max(80, (anchoInterior - (separacion * 2)) / 3);
+            int anchoCampo = Math.Max(80, anchoColumna - 6);
+            int x1 = 18;
+            int x2 = x1 + anchoColumna + separacion;
+            int x3 = x2 + anchoColumna + separacion;
+
+            // Datos generales de la venta.
+            gbDatosVenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbDatosVenta.Location = new Point(margen, pnlEncabezado.Bottom + 5);
+            gbDatosVenta.Size = new Size(anchoGrupo, 76);
+            gbDatosVenta.ForeColor = Color.Black;
+
+            int anchoDosColumnas = Math.Max(100, (anchoInterior - 20) / 2);
+            int xFecha = x1 + anchoDosColumnas + 20;
+            lblNumeroVenta.Location = new Point(x1, 20);
+            txtNumeroVenta.Location = new Point(x1, 42);
+            txtNumeroVenta.Size = new Size(anchoDosColumnas, 26);
+            lblFechaVenta.Location = new Point(xFecha, 20);
+            dtpFechaVenta.Location = new Point(xFecha, 42);
+            dtpFechaVenta.Size = new Size(anchoDosColumnas, 26);
+
+            // Datos del cliente en tres columnas.
+            gbCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbCliente.Location = new Point(margen, gbDatosVenta.Bottom + 5);
+            gbCliente.Size = new Size(anchoGrupo, 82);
+            gbCliente.ForeColor = Color.Black;
+
+            AjustarCampo(lblCliente, cmbCliente, x1, 20, anchoCampo, 1F);
+            AjustarCampo(lblTelefonoCliente, txtTelefonoCliente, x2, 20, anchoCampo, 1F);
+            AjustarCampo(lblCedulaCliente, txtCedulaCliente, x3, 20, anchoCampo, 1F);
+
+            // Selección de productos: tres columnas y dos filas compactas.
+            gbProductos.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbProductos.Location = new Point(margen, gbCliente.Bottom + 5);
+            gbProductos.Size = new Size(anchoGrupo, 142);
+            gbProductos.ForeColor = Color.Black;
+
+            AjustarCampo(lblProducto, cmbProducto, x1, 19, anchoCampo, 1F);
+            AjustarCampo(lblCategoria, txtCategoria, x2, 19, anchoCampo, 1F);
+            AjustarCampo(lblStockDisponible, txtStockDisponible, x3, 19, anchoCampo, 1F);
+            AjustarCampo(lblPrecioVenta, txtPrecioVenta, x1, 78, anchoCampo, 1F);
+            AjustarCampo(lblCantidad, nudCantidad, x2, 78, anchoCampo, 1F);
+
+            btnAgregar.Size = new Size(Math.Min(130, anchoCampo), 34);
+            btnAgregar.Location = new Point(x3, 91);
+            btnAgregar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+            // Mantener el detalle compacto para que el resumen y los botones
+            // queden visibles sin depender de que la ventana este maximizada.
+            int yDetalle = gbProductos.Bottom + 6;
+            int altoResumen = 82;
+            int altoBotones = 38;
+            int separacionVertical = 8;
+            int espacioEntreResumenYBotones = 12;
+
+            // Reservar espacio real para el resumen, sus campos y los botones.
+            // El detalle se ajusta para que los botones no invadan el resumen.
+            int espacioInferior = altoResumen + espacioEntreResumenYBotones +
+                                  altoBotones + 12;
+            int altoDetalle = Math.Min(270,
+                Math.Max(160, alto - yDetalle - espacioInferior -
+                         separacionVertical));
+
+            int yResumen = yDetalle + altoDetalle + separacionVertical;
+            int yBotones = yResumen + altoResumen + espacioEntreResumenYBotones;
+
+            gbDetalleVenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbDetalleVenta.Location = new Point(margen, yDetalle);
+            gbDetalleVenta.Size = new Size(anchoGrupo, altoDetalle);
+            gbDetalleVenta.ForeColor = Color.Black;
+
+            // Resumen en una sola fila para evitar que ocupe demasiado alto.
+            gbResumenVenta.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbResumenVenta.Location = new Point(margen, yResumen);
+            gbResumenVenta.Size = new Size(anchoGrupo, altoResumen);
+            gbResumenVenta.ForeColor = Color.Black;
+
+            int espacioResumen = Math.Max(120, (anchoInterior - 24) / 3);
+            int[] posicionesResumen = { 18, 18 + espacioResumen, 18 + (espacioResumen * 2) };
+            Label[] etiquetasResumen = { lblSubtotal, lblIVA, lblTotal };
+            TextBox[] camposResumen = { txtSubtotal, txtIVA, txtTotal };
+
+            for (int i = 0; i < etiquetasResumen.Length; i++)
+            {
+                etiquetasResumen[i].Location = new Point(posicionesResumen[i], 25);
+                camposResumen[i].Location = new Point(posicionesResumen[i], 46);
+                camposResumen[i].Size = new Size(Math.Max(70, espacioResumen - 12), 25);
+            }
+
+            // Botones de acción alineados y con ancho flexible.
+            Button[] botones =
+            {
+                btnAceptar, btnModificar, btnBuscar,
+                btnEliminar, btnLimpiar, btnVolver
+            };
+
+            int espacioBotones = 6;
+            int anchoBoton = Math.Max(70,
+                Math.Min(150, (ancho - (margen * 2) - (espacioBotones * (botones.Length - 1))) / botones.Length));
+            int anchoTotalBotones = (anchoBoton * botones.Length) +
+                                    (espacioBotones * (botones.Length - 1));
+            int inicioBotones = Math.Max(0, (ancho - anchoTotalBotones) / 2);
+
+            foreach (Button boton in botones)
+            {
+                boton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                boton.Size = new Size(anchoBoton, 38);
+                boton.Location = new Point(inicioBotones, yBotones);
+                boton.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                inicioBotones += anchoBoton + espacioBotones;
+            }
+
+            // Contraste de las etiquetas, manteniendo la apariencia de los otros módulos.
+            Label[] etiquetas =
+            {
+                lblNumeroVenta, lblFechaVenta,
+                lblCliente, lblTelefonoCliente, lblCedulaCliente,
+                lblProducto, lblCategoria, lblStockDisponible,
+                lblPrecioVenta, lblCantidad,
+                lblSubtotal, lblIVA, lblTotal
+            };
+
+            foreach (Label etiqueta in etiquetas)
+                etiqueta.ForeColor = Color.Black;
+
+            AutoScroll = false;
+            AutoScrollMinSize = Size.Empty;
+            ConfigurarTablaDetalle();
+        }
+
+        //Metodo que ubica una etiqueta y su campo asociado.
+        private void AjustarCampo(Label etiqueta, Control campo, int x, int y, int ancho, float factor)
+        {
+            int posicionX = (int)Math.Round(x * factor);
+            etiqueta.Location = new Point(posicionX, y);
+            campo.Location = new Point(posicionX, y + 22);
+            campo.Width = Math.Max(80, (int)Math.Round(ancho * factor));
+            campo.Height = 26;
+        }
+
+        //Metodo para configurar la tabla de detalles dentro del GroupBox.
         private void ConfigurarTablaDetalle()
         {
-            //Configurar DataGridView.
-            Utilidades.ConfigurarDataGridView(dgvDetalleVenta, this);
+
+            //Forzar texto oscuro en las celdas y encabezados de la lista.
+            dgvDetalleVenta.DefaultCellStyle.ForeColor = Color.Black;
+            dgvDetalleVenta.DefaultCellStyle.SelectionForeColor = Color.Black;
+            dgvDetalleVenta.DefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Regular);
+
+            dgvDetalleVenta.RowsDefaultCellStyle.ForeColor = Color.Black;
+            dgvDetalleVenta.RowsDefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Regular);
+
+            dgvDetalleVenta.AlternatingRowsDefaultCellStyle.ForeColor = Color.Black;
+            dgvDetalleVenta.AlternatingRowsDefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Regular);
+
+            dgvDetalleVenta.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            dgvDetalleVenta.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 9F, FontStyle.Bold);
 
             dgvDetalleVenta.Anchor =
                 AnchorStyles.Top |
@@ -214,9 +406,7 @@ namespace AgroAburto.Presentacion
                 DataGridViewSelectionMode.FullRowSelect;
             dgvDetalleVenta.MultiSelect = false;
 
-            dgvDetalleVenta.BackgroundColor = Color.White;
-            dgvDetalleVenta.GridColor = Color.LightGray;
-            dgvDetalleVenta.BorderStyle = BorderStyle.FixedSingle;
+
             dgvDetalleVenta.RowTemplate.Height = 30;
 
             //Crear las columnas solamente una vez.
@@ -298,7 +488,7 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Evento cuando cambia la cantidad del producto
+        //Metodo para evento cuando cambia la cantidad del producto
         private void nudCantidad_ValueChanged(object? sender, EventArgs e)
         {
             //Actualizar el stock restante mientras se modifica una linea.
@@ -492,7 +682,7 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Agrega un producto al detalle de la venta.
+        //Metodo agrega un producto al detalle de la venta.
         private void btnAgregar_Click(object? sender, EventArgs e)
         {
             try
@@ -614,7 +804,7 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Actualiza la tabla de detalles y calcula el impuesto de venta.
+        //Metodo modifica la tabla de detalles y calcula el impuesto de venta.
         private void ActualizarDetalleVenta()
         {
             //Muestra los productos agregados en el DataGridView.
@@ -1257,6 +1447,77 @@ namespace AgroAburto.Presentacion
             {
                 MessageBox.Show(
                     "Error al abrir la busqueda de facturas: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        //Metodo para anular logicamente una factura y devolver el inventario.
+        private void btnEliminarFactura_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                //Verificar que exista una factura seleccionada.
+                if (ventaSeleccionada == null)
+                {
+                    MessageBox.Show(
+                        "Debe buscar y seleccionar una factura para anular.",
+                        "Validación",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                //Verificar que la factura todavía esté registrada.
+                if (ventaSeleccionada.Estado != "Registrada")
+                {
+                    MessageBox.Show(
+                        "La factura seleccionada ya se encuentra anulada.",
+                        "Validación",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                //No anular una factura si tiene cambios locales sin guardar.
+                if (HayCambiosPendientesFactura())
+                {
+                    MessageBox.Show(
+                        "La factura tiene cambios sin guardar. Descarte esos cambios o guarde la modificación antes de anularla.",
+                        "Cambios pendientes",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                //Solicitar confirmación antes de ejecutar la anulación lógica.
+                DialogResult respuesta = MessageBox.Show(
+                    $"La factura número {ventaSeleccionada.NumeroVenta} será anulada. ¿Desea continuar?",
+                    "Anulación de factura",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (respuesta != DialogResult.Yes)
+                    return;
+
+                //Ejecutar la anulación lógica mediante el servicio existente.
+                ventaServicio.AnularVenta(ventaSeleccionada.Id);
+
+                //Actualizar el estado local de la factura.
+                ventaSeleccionada.Estado = "Anulada";
+
+                //Actualizar las existencias que fueron devueltas al inventario.
+                CargarProductos();
+
+                //Deshabilitar modificación y nueva anulación para esta factura.
+                ConfigurarPermisos(facturaCargada: true, facturaAnulada: true);
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al anular la factura: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

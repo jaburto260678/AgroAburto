@@ -31,15 +31,15 @@
             fileSystemWatcher1 = new FileSystemWatcher();
             fileSystemWatcher2 = new FileSystemWatcher();
             pnlLogin = new Panel();
-            lblTitulo = new Label();
-            lblSubtitulo = new Label();
-            lblUsuario = new Label();
-            txtUsuario = new TextBox();
-            lblClave = new Label();
-            txtClave = new TextBox();
-            chkMostrarClave = new CheckBox();
-            btnEntrar = new Button();
             btnSalir = new Button();
+            btnEntrar = new Button();
+            chkMostrarClave = new CheckBox();
+            txtClave = new TextBox();
+            lblClave = new Label();
+            txtUsuario = new TextBox();
+            lblUsuario = new Label();
+            lblSubtitulo = new Label();
+            lblTitulo = new Label();
             ((System.ComponentModel.ISupportInitialize)fileSystemWatcher1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)fileSystemWatcher2).BeginInit();
             pnlLogin.SuspendLayout();
@@ -68,80 +68,24 @@
             pnlLogin.Controls.Add(lblUsuario);
             pnlLogin.Controls.Add(lblSubtitulo);
             pnlLogin.Controls.Add(lblTitulo);
-            pnlLogin.Location = new Point(255, 55);
+            pnlLogin.Location = new Point(38, 34);
             pnlLogin.Name = "pnlLogin";
             pnlLogin.Size = new Size(390, 450);
             pnlLogin.TabIndex = 0;
             // 
-            // lblTitulo
+            // btnSalir
             // 
-            lblTitulo.Font = new Font("Segoe UI", 25.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTitulo.Location = new Point(20, 35);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(350, 55);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "AgroAburto";
-            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // lblSubtitulo
-            // 
-            lblSubtitulo.ForeColor = Color.Gray;
-            lblSubtitulo.Location = new Point(20, 95);
-            lblSubtitulo.Name = "lblSubtitulo";
-            lblSubtitulo.Size = new Size(350, 30);
-            lblSubtitulo.TabIndex = 1;
-            lblSubtitulo.Text = "Sistema de gestión agrícola";
-            lblSubtitulo.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // lblUsuario
-            // 
-            lblUsuario.AutoSize = true;
-            lblUsuario.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblUsuario.Location = new Point(40, 150);
-            lblUsuario.Name = "lblUsuario";
-            lblUsuario.Size = new Size(169, 23);
-            lblUsuario.TabIndex = 2;
-            lblUsuario.Text = "Nombre de usuario:";
-            lblUsuario.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // txtUsuario
-            // 
-            txtUsuario.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtUsuario.Location = new Point(40, 178);
-            txtUsuario.MaxLength = 50;
-            txtUsuario.Name = "txtUsuario";
-            txtUsuario.Size = new Size(310, 31);
-            txtUsuario.TabIndex = 3;
-            // 
-            // lblClave
-            // 
-            lblClave.AutoSize = true;
-            lblClave.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblClave.Location = new Point(40, 225);
-            lblClave.Name = "lblClave";
-            lblClave.Size = new Size(104, 23);
-            lblClave.TabIndex = 4;
-            lblClave.Text = "Contraseña:";
-            // 
-            // txtClave
-            // 
-            txtClave.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtClave.Location = new Point(40, 253);
-            txtClave.MaxLength = 100;
-            txtClave.Name = "txtClave";
-            txtClave.Size = new Size(310, 31);
-            txtClave.TabIndex = 5;
-            txtClave.UseSystemPasswordChar = true;
-            // 
-            // chkMostrarClave
-            // 
-            chkMostrarClave.AutoSize = true;
-            chkMostrarClave.Location = new Point(40, 295);
-            chkMostrarClave.Name = "chkMostrarClave";
-            chkMostrarClave.Size = new Size(158, 24);
-            chkMostrarClave.TabIndex = 6;
-            chkMostrarClave.Text = "Mostrar contraseña";
-            chkMostrarClave.UseVisualStyleBackColor = true;
+            btnSalir.BackColor = SystemColors.ControlDark;
+            btnSalir.Cursor = Cursors.Hand;
+            btnSalir.FlatStyle = FlatStyle.Flat;
+            btnSalir.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnSalir.ForeColor = Color.White;
+            btnSalir.Location = new Point(40, 395);
+            btnSalir.Name = "btnSalir";
+            btnSalir.Size = new Size(310, 45);
+            btnSalir.TabIndex = 8;
+            btnSalir.Text = "SALIR";
+            btnSalir.UseVisualStyleBackColor = false;
             // 
             // btnEntrar
             // 
@@ -158,26 +102,82 @@
             btnEntrar.Text = "ENTRAR";
             btnEntrar.UseVisualStyleBackColor = false;
             // 
-            // btnSalir
+            // chkMostrarClave
             // 
-            btnSalir.BackColor = SystemColors.ControlDark;
-            btnSalir.Cursor = Cursors.Hand;
-            btnSalir.FlatStyle = FlatStyle.Flat;
-            btnSalir.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnSalir.ForeColor = Color.White;
-            btnSalir.Location = new Point(40, 395);
-            btnSalir.Name = "btnSalir";
-            btnSalir.Size = new Size(310, 45);
-            btnSalir.TabIndex = 8;
-            btnSalir.Text = "SALIR";
-            btnSalir.UseVisualStyleBackColor = false;
+            chkMostrarClave.AutoSize = true;
+            chkMostrarClave.Location = new Point(40, 295);
+            chkMostrarClave.Name = "chkMostrarClave";
+            chkMostrarClave.Size = new Size(158, 24);
+            chkMostrarClave.TabIndex = 6;
+            chkMostrarClave.Text = "Mostrar contraseña";
+            chkMostrarClave.UseVisualStyleBackColor = true;
+            // 
+            // txtClave
+            // 
+            txtClave.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtClave.Location = new Point(40, 253);
+            txtClave.MaxLength = 100;
+            txtClave.Name = "txtClave";
+            txtClave.Size = new Size(310, 31);
+            txtClave.TabIndex = 5;
+            txtClave.UseSystemPasswordChar = true;
+            // 
+            // lblClave
+            // 
+            lblClave.AutoSize = true;
+            lblClave.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblClave.Location = new Point(40, 225);
+            lblClave.Name = "lblClave";
+            lblClave.Size = new Size(104, 23);
+            lblClave.TabIndex = 4;
+            lblClave.Text = "Contraseña:";
+            // 
+            // txtUsuario
+            // 
+            txtUsuario.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtUsuario.Location = new Point(40, 178);
+            txtUsuario.MaxLength = 50;
+            txtUsuario.Name = "txtUsuario";
+            txtUsuario.Size = new Size(310, 31);
+            txtUsuario.TabIndex = 3;
+            // 
+            // lblUsuario
+            // 
+            lblUsuario.AutoSize = true;
+            lblUsuario.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblUsuario.Location = new Point(40, 150);
+            lblUsuario.Name = "lblUsuario";
+            lblUsuario.Size = new Size(169, 23);
+            lblUsuario.TabIndex = 2;
+            lblUsuario.Text = "Nombre de usuario:";
+            lblUsuario.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblSubtitulo
+            // 
+            lblSubtitulo.ForeColor = Color.Gray;
+            lblSubtitulo.Location = new Point(20, 95);
+            lblSubtitulo.Name = "lblSubtitulo";
+            lblSubtitulo.Size = new Size(350, 30);
+            lblSubtitulo.TabIndex = 1;
+            lblSubtitulo.Text = "Sistema de gestión agrícola";
+            lblSubtitulo.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblTitulo
+            // 
+            lblTitulo.Font = new Font("Segoe UI", 25.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTitulo.Location = new Point(20, 35);
+            lblTitulo.Name = "lblTitulo";
+            lblTitulo.Size = new Size(350, 55);
+            lblTitulo.TabIndex = 0;
+            lblTitulo.Text = "AgroAburto";
+            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // FrmLogin
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(242, 246, 242);
-            ClientSize = new Size(882, 553);
+            ClientSize = new Size(472, 523);
             Controls.Add(pnlLogin);
             ForeColor = Color.DarkGreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;

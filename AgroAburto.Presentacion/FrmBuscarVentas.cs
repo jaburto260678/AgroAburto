@@ -2,9 +2,9 @@
 using AgroAburto.Negocio.Servicios;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using System.Drawing;
 
 namespace AgroAburto.Presentacion
 {
@@ -39,13 +39,13 @@ namespace AgroAburto.Presentacion
                 lblUsuario.Visible = false;
             }
 
-            //Configurar el DataGridView.
+            //Configurar la tabla de ventas.
             ConfigurarTablaVentas();
 
             //Ocultar la tabla al iniciar el formulario.
             dgvVentas.Visible = false;
 
-            //Configuracion de busqueda.
+            //Configuración de búsqueda.
             Utilidades.ConfigurarBusqueda(
                 btnBuscar,
                 txtBuscar,
@@ -61,13 +61,28 @@ namespace AgroAburto.Presentacion
                 txtBuscar,
                 240);
 
-            //Aplicar configuracion al cambiar el tamaño.
+            //Aplicar configuración al cambiar el tamaño.
             this.Resize += (s, e) =>
             {
-                Utilidades.ConfigurarDataGridView(dgvVentas, this);
+                try
+                {
+                    Utilidades.ConfigurarDataGridView(dgvVentas, this);
 
-                dgvVentas.AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill;
+                    //Volver a aplicar el formato después de Utilidades.
+                    AplicarEstiloTablaVentas();
+
+                    dgvVentas.Left = (gbVentas.ClientSize.Width - dgvVentas.Width) / 2;
+                    dgvVentas.AutoSizeColumnsMode =
+                        DataGridViewAutoSizeColumnsMode.Fill;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Error al ajustar la lista de ventas: " + ex.Message,
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
             };
 
             //Evento para seleccionar una factura.
@@ -77,134 +92,203 @@ namespace AgroAburto.Presentacion
         //Metodo para configurar la tabla de ventas.
         private void ConfigurarTablaVentas()
         {
-            dgvVentas.AutoGenerateColumns = false;
-            dgvVentas.ReadOnly = true;
-            dgvVentas.AllowUserToAddRows = false;
-            dgvVentas.AllowUserToDeleteRows = false;
-            dgvVentas.AllowUserToResizeRows = false;
+            try
+            {
+                dgvVentas.AutoGenerateColumns = false;
+                dgvVentas.ReadOnly = true;
+                dgvVentas.AllowUserToAddRows = false;
+                dgvVentas.AllowUserToDeleteRows = false;
+                dgvVentas.AllowUserToResizeRows = false;
 
-            dgvVentas.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
+                dgvVentas.SelectionMode =
+                    DataGridViewSelectionMode.FullRowSelect;
 
-            dgvVentas.MultiSelect = false;
-            dgvVentas.RowHeadersVisible = false;
+                dgvVentas.MultiSelect = false;
+                dgvVentas.RowHeadersVisible = false;
 
-            dgvVentas.BackgroundColor = Color.White;
-            dgvVentas.GridColor = Color.LightGray;
-            dgvVentas.BorderStyle = BorderStyle.FixedSingle;
-            dgvVentas.RowTemplate.Height = 30;
+                dgvVentas.BackgroundColor = Color.White;
+                dgvVentas.GridColor = Color.LightGray;
+                dgvVentas.BorderStyle = BorderStyle.FixedSingle;
+                dgvVentas.RowTemplate.Height = 30;
 
-            dgvVentas.Columns.Clear();
+                dgvVentas.Columns.Clear();
 
-            //Columna identificador.
-            DataGridViewTextBoxColumn columnaId =
-                new DataGridViewTextBoxColumn();
+                //Columna identificador.
+                DataGridViewTextBoxColumn columnaId =
+                    new DataGridViewTextBoxColumn();
 
-            columnaId.Name = "Id";
-            columnaId.DataPropertyName = "Id";
-            columnaId.Visible = false;
+                columnaId.Name = "Id";
+                columnaId.DataPropertyName = "Id";
+                columnaId.Visible = false;
 
-            dgvVentas.Columns.Add(columnaId);
+                dgvVentas.Columns.Add(columnaId);
 
-            //Columna numero de factura.
-            DataGridViewTextBoxColumn columnaNumero =
-                new DataGridViewTextBoxColumn();
+                //Columna número de factura.
+                DataGridViewTextBoxColumn columnaNumero =
+                    new DataGridViewTextBoxColumn();
 
-            columnaNumero.Name = "NumeroVenta";
-            columnaNumero.DataPropertyName = "NumeroVenta";
-            columnaNumero.HeaderText = "Número de factura";
-            columnaNumero.FillWeight = 20;
+                columnaNumero.Name = "NumeroVenta";
+                columnaNumero.DataPropertyName = "NumeroVenta";
+                columnaNumero.HeaderText = "Número de factura";
+                columnaNumero.FillWeight = 20;
 
-            dgvVentas.Columns.Add(columnaNumero);
+                dgvVentas.Columns.Add(columnaNumero);
 
-            //Columna cliente.
-            DataGridViewTextBoxColumn columnaCliente =
-                new DataGridViewTextBoxColumn();
+                //Columna cliente.
+                DataGridViewTextBoxColumn columnaCliente =
+                    new DataGridViewTextBoxColumn();
 
-            columnaCliente.Name = "Cliente";
-            columnaCliente.DataPropertyName = "Cliente";
-            columnaCliente.HeaderText = "Cliente";
-            columnaCliente.FillWeight = 25;
+                columnaCliente.Name = "Cliente";
+                columnaCliente.DataPropertyName = "Cliente";
+                columnaCliente.HeaderText = "Cliente";
+                columnaCliente.FillWeight = 25;
 
-            dgvVentas.Columns.Add(columnaCliente);
+                dgvVentas.Columns.Add(columnaCliente);
 
-            //Columna fecha.
-            DataGridViewTextBoxColumn columnaFecha =
-                new DataGridViewTextBoxColumn();
+                //Columna fecha.
+                DataGridViewTextBoxColumn columnaFecha =
+                    new DataGridViewTextBoxColumn();
 
-            columnaFecha.Name = "FechaVenta";
-            columnaFecha.DataPropertyName = "FechaVenta";
-            columnaFecha.HeaderText = "Fecha";
-            columnaFecha.FillWeight = 15;
-            columnaFecha.DefaultCellStyle.Format = "dd/MM/yyyy";
+                columnaFecha.Name = "FechaVenta";
+                columnaFecha.DataPropertyName = "FechaVenta";
+                columnaFecha.HeaderText = "Fecha";
+                columnaFecha.FillWeight = 15;
+                columnaFecha.DefaultCellStyle.Format = "dd/MM/yyyy";
 
-            dgvVentas.Columns.Add(columnaFecha);
+                dgvVentas.Columns.Add(columnaFecha);
 
-            //Columna subtotal.
-            DataGridViewTextBoxColumn columnaSubtotal =
-                new DataGridViewTextBoxColumn();
+                //Columna subtotal.
+                DataGridViewTextBoxColumn columnaSubtotal =
+                    new DataGridViewTextBoxColumn();
 
-            columnaSubtotal.Name = "Subtotal";
-            columnaSubtotal.DataPropertyName = "Subtotal";
-            columnaSubtotal.HeaderText = "Subtotal";
-            columnaSubtotal.FillWeight = 15;
-            columnaSubtotal.DefaultCellStyle.Format = "N2";
-            columnaSubtotal.DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleRight;
+                columnaSubtotal.Name = "Subtotal";
+                columnaSubtotal.DataPropertyName = "Subtotal";
+                columnaSubtotal.HeaderText = "Subtotal";
+                columnaSubtotal.FillWeight = 15;
+                columnaSubtotal.DefaultCellStyle.Format = "N2";
+                columnaSubtotal.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleRight;
 
-            dgvVentas.Columns.Add(columnaSubtotal);
+                dgvVentas.Columns.Add(columnaSubtotal);
 
-            //Columna IVA.
-            DataGridViewTextBoxColumn columnaIVA =
-                new DataGridViewTextBoxColumn();
+                //Columna IVA.
+                DataGridViewTextBoxColumn columnaIVA =
+                    new DataGridViewTextBoxColumn();
 
-            columnaIVA.Name = "IVA";
-            columnaIVA.DataPropertyName = "IVA";
-            columnaIVA.HeaderText = "IVA";
-            columnaIVA.FillWeight = 10;
-            columnaIVA.DefaultCellStyle.Format = "N2";
-            columnaIVA.DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleRight;
+                columnaIVA.Name = "IVA";
+                columnaIVA.DataPropertyName = "IVA";
+                columnaIVA.HeaderText = "IVA";
+                columnaIVA.FillWeight = 10;
+                columnaIVA.DefaultCellStyle.Format = "N2";
+                columnaIVA.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleRight;
 
-            dgvVentas.Columns.Add(columnaIVA);
+                dgvVentas.Columns.Add(columnaIVA);
 
-            //Columna total.
-            DataGridViewTextBoxColumn columnaTotal =
-                new DataGridViewTextBoxColumn();
+                //Columna total.
+                DataGridViewTextBoxColumn columnaTotal =
+                    new DataGridViewTextBoxColumn();
 
-            columnaTotal.Name = "Total";
-            columnaTotal.DataPropertyName = "Total";
-            columnaTotal.HeaderText = "Total";
-            columnaTotal.FillWeight = 15;
-            columnaTotal.DefaultCellStyle.Format = "N2";
-            columnaTotal.DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleRight;
+                columnaTotal.Name = "Total";
+                columnaTotal.DataPropertyName = "Total";
+                columnaTotal.HeaderText = "Total";
+                columnaTotal.FillWeight = 15;
+                columnaTotal.DefaultCellStyle.Format = "N2";
+                columnaTotal.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleRight;
 
-            dgvVentas.Columns.Add(columnaTotal);
+                dgvVentas.Columns.Add(columnaTotal);
 
-            //Columna estado.
-            DataGridViewCheckBoxColumn columnaEstado =
-                new DataGridViewCheckBoxColumn();
+                //Columna estado.
+                DataGridViewCheckBoxColumn columnaEstado =
+                    new DataGridViewCheckBoxColumn();
 
-            columnaEstado.Name = "Activo";
-            columnaEstado.DataPropertyName = "Activo";
-            columnaEstado.HeaderText = "Activo";
-            columnaEstado.FillWeight = 12;
-            columnaEstado.ThreeState = false;
-            columnaEstado.TrueValue = true;
-            columnaEstado.FalseValue = false;
-            columnaEstado.DefaultCellStyle.Alignment =
-                DataGridViewContentAlignment.MiddleCenter;
-            columnaEstado.HeaderCell.Style.Alignment =
-                DataGridViewContentAlignment.MiddleCenter;
+                columnaEstado.Name = "Activo";
+                columnaEstado.DataPropertyName = "Activo";
+                columnaEstado.HeaderText = "Activo";
+                columnaEstado.FillWeight = 12;
+                columnaEstado.ThreeState = false;
+                columnaEstado.TrueValue = true;
+                columnaEstado.FalseValue = false;
+                columnaEstado.DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                columnaEstado.HeaderCell.Style.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
 
-            dgvVentas.Columns.Add(columnaEstado);
+                dgvVentas.Columns.Add(columnaEstado);
 
-            //Configuracion del DataGridView.
-            Utilidades.ConfigurarDataGridView(dgvVentas, this);
+                //Configuracion general y formato final.
+                Utilidades.ConfigurarDataGridView(dgvVentas, this);
+                AplicarEstiloTablaVentas();
 
-            dgvVentas.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
+                dgvVentas.Left = (gbVentas.ClientSize.Width - dgvVentas.Width) / 2;
+                dgvVentas.AutoSizeColumnsMode =
+                    DataGridViewAutoSizeColumnsMode.Fill;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al configurar la lista de ventas: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        //Metodo para aplicar negrita unicamente a los encabezados.
+        private void AplicarEstiloTablaVentas()
+        {
+            try
+            {
+                Font fuenteEncabezado =
+                    new Font("Segoe UI", 9.5F, FontStyle.Bold);
+
+                Font fuenteFilas =
+                    new Font("Segoe UI", 9.5F, FontStyle.Regular);
+
+                //Encabezados: negrita y texto negro.
+                dgvVentas.EnableHeadersVisualStyles = false;
+                dgvVentas.ColumnHeadersDefaultCellStyle.Font = fuenteEncabezado;
+                dgvVentas.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+
+                //Estilo general de las filas: letra normal.
+                dgvVentas.DefaultCellStyle.Font = fuenteFilas;
+                dgvVentas.RowsDefaultCellStyle.Font = fuenteFilas;
+                dgvVentas.AlternatingRowsDefaultCellStyle.Font = fuenteFilas;
+                dgvVentas.RowTemplate.DefaultCellStyle.Font = fuenteFilas;
+
+                //Texto negro en las filas.
+                dgvVentas.DefaultCellStyle.ForeColor = Color.Black;
+                dgvVentas.RowsDefaultCellStyle.ForeColor = Color.Black;
+                dgvVentas.AlternatingRowsDefaultCellStyle.ForeColor = Color.Black;
+
+                //Mantener letra normal en cada columna.
+                foreach (DataGridViewColumn columna in dgvVentas.Columns)
+                {
+                    columna.DefaultCellStyle.Font = fuenteFilas;
+                    columna.DefaultCellStyle.ForeColor = Color.Black;
+                    columna.DefaultCellStyle.SelectionForeColor = Color.Black;
+                }
+
+                //Seleccion con fondo verde suave y texto negro normal.
+                Color colorSeleccion = Color.FromArgb(200, 230, 201);
+
+                dgvVentas.DefaultCellStyle.SelectionBackColor = colorSeleccion;
+                dgvVentas.RowsDefaultCellStyle.SelectionBackColor = colorSeleccion;
+                dgvVentas.AlternatingRowsDefaultCellStyle.SelectionBackColor = colorSeleccion;
+
+                dgvVentas.DefaultCellStyle.SelectionForeColor = Color.Black;
+                dgvVentas.RowsDefaultCellStyle.SelectionForeColor = Color.Black;
+                dgvVentas.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.Black;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al aplicar el formato de la lista de ventas: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         //Metodo para buscar facturas.
@@ -212,7 +296,7 @@ namespace AgroAburto.Presentacion
         {
             try
             {
-                //Limpia la tabla antes de buscar.
+                //Limpiar la tabla antes de buscar.
                 dgvVentas.DataSource = null;
                 listaVentas.Clear();
 
@@ -240,8 +324,11 @@ namespace AgroAburto.Presentacion
                 //Mostrar resultados en la tabla.
                 dgvVentas.DataSource = resultados;
 
+                //Reaplicar el formato despues de cargar los datos.
+                AplicarEstiloTablaVentas();
+
                 //Mostrar la tabla despues de la primera busqueda,
-                //incluso cuando no existan registros.
+                // incluso cuando no existan registros.
                 dgvVentas.Visible = true;
             }
             catch (Exception ex)
@@ -254,43 +341,75 @@ namespace AgroAburto.Presentacion
             }
         }
 
-        //Metodo para seleccionar una factura con doble clic.
+        //Metodo para seleccionar una factura con doble clic y evitar usar facturas anuladas.
         private void dgvVentas_CellDoubleClick(
             object? sender,
             DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
-                return;
+            try
+            {
+                if (e.RowIndex < 0)
+                    return;
 
-            int ventaId = Convert.ToInt32(
-                dgvVentas.Rows[e.RowIndex].Cells["Id"].Value);
+                int ventaId = Convert.ToInt32(
+                    dgvVentas.Rows[e.RowIndex].Cells["Id"].Value);
 
-            //Buscar la factura seleccionada.
-            Venta? venta = listaVentas
-                .FirstOrDefault(v => v.Id == ventaId);
+                //Buscar la factura seleccionada.
+                Venta? venta = listaVentas
+                    .FirstOrDefault(v => v.Id == ventaId);
 
-            if (venta == null)
-                return;
+                if (venta == null)
+                    return;
 
-            //Impedir seleccionar facturas anuladas.
-            if (!string.Equals(
-                venta.Estado,
-                "Registrada",
-                StringComparison.OrdinalIgnoreCase))
+                //Impedir seleccionar facturas anuladas.
+                if (!string.Equals(
+                    venta.Estado,
+                    "Registrada",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(
+                        "La factura está anulada y no se puede utilizar.",
+                        "Factura anulada",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                //Devolver la factura seleccionada.
+                VentaSeleccionada = venta;
+
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            catch (Exception ex)
             {
                 MessageBox.Show(
-                    "La factura está anulada y no se puede cargar. Seleccione una factura registrada.",
-                    "Factura anulada",
+                    "Error al seleccionar la factura: " + ex.Message,
+                    "Error",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
+                    MessageBoxIcon.Error);
             }
+        }
 
-            //Devolver la factura seleccionada.
-            VentaSeleccionada = venta;
+        //Metodo para ajustar la lista.
+        private void AjustarTablaVentas()
+        {
+            try
+            {
+                dgvVentas.Anchor =
+                    AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-            DialogResult = DialogResult.OK;
-            Close();
+                dgvVentas.Left = 18;
+                dgvVentas.Width = gbVentas.ClientSize.Width - 36;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al ajustar la lista de ventas: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }

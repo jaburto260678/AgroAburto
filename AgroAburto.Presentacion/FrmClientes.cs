@@ -33,6 +33,10 @@ namespace AgroAburto.Presentacion
         {
             InitializeComponent();
 
+            //Unificar el color del texto de las etiquetas y conservar
+            //el texto blanco del encabezado.
+            ConfigurarColores();
+
             usuarioActual = usuario;
 
             if (usuarioActual != null)
@@ -51,61 +55,196 @@ namespace AgroAburto.Presentacion
             ConfigurarPermisos();
 
             //Conecta selección de clientes.
-            dgvClientes.CellClick += dgvClientes_CellClick;
 
             //Leer textbox de busqueda.
-            Utilidades.ConfigurarBusqueda(btnBuscar,txtBuscar,this,checkBox: chkEstado,buscar: (texto, mostrarInactivos) =>BuscarClientes(texto, mostrarInactivos));
-
-            //Configuracion del DataGridView.
-            Utilidades.ConfigurarDataGridView(dgvClientes, this);
-
-            //Aplicar centrado del DataGridView.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.ConfigurarDataGridView(dgvClientes, this);
-            };
-
-            //Centrar titulo.
-            pnlEncabezado.Resize += (s, e) =>
-            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
-
-            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
-
-            //Centrar GroupBox.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.CentrarGroupBox(gbCliente, this);
-            };
-
-            //Configurar botones.
-            this.Resize += (s, e) =>
-            {
-                Utilidades.ConfigurarBotones(this,
-                    btnGuardar,
-                    btnModificar,
-                    btnEliminar,
-                    btnLimpiar,
-                    btnVolver);
-            };
-
-            //Configurar GroupBox al iniciar.
-            Utilidades.CentrarGroupBox(gbCliente, this);
-
-            // Configurar botones al iniciar.
-            Utilidades.ConfigurarBotones(this,
-                btnGuardar,
-                btnModificar,
-                btnEliminar,
-                btnLimpiar,
-                btnVolver);
+            Utilidades.ConfigurarBusqueda(btnBuscar, txtBuscar, this, checkBox: chkEstado, buscar: (texto, mostrarInactivos) => BuscarClientes(texto, mostrarInactivos));
 
             //Opciones del tipo de cliente.
             cmbTipo.Items.Add("Persona Física");
             cmbTipo.Items.Add("Persona Jurídica");
             cmbTipo.DropDownStyle = ComboBoxStyle.DropDownList;
 
-            //Posición del filtro.
-            Utilidades.AlinearControlDerechaEnLinea(chkEstado, txtBuscar, 240);
+            //Configurar el DataGridView.
+            Utilidades.ConfigurarDataGridView(dgvClientes, this);
+
+            //Adaptar los controles al espacio disponible en pnlContenido.
+            this.AutoScroll = false;
+            this.Resize += (s, e) => ConfigurarDisenoResponsivo();
+            pnlEncabezado.Resize += (s, e) =>
+                Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+
+            ConfigurarDisenoResponsivo();
+        }
+
+        //Metodo para configurar los colores de texto del formulario.
+        private void ConfigurarColores()
+        {
+            Color colorTexto = Utilidades.TextoPrincipal;
+
+            //Etiquetas de los campos.
+            lblNombre.ForeColor = colorTexto;
+            lblApellidos.ForeColor = colorTexto;
+            lblTelefono.ForeColor = colorTexto;
+            lblCorreo.ForeColor = colorTexto;
+            lblTipo.ForeColor = colorTexto;
+            lblCedula.ForeColor = colorTexto;
+            lblDireccion.ForeColor = colorTexto;
+
+            //Texto del filtro y titulo del grupo.
+            chkEstado.ForeColor = colorTexto;
+            gbCliente.ForeColor = colorTexto;
+
+            //Asegurar que los datos de la lista se lean en negro.
+            //La fila seleccionada conserva texto blanco para mantener el contraste.
+            dgvClientes.EnableHeadersVisualStyles = false;
+            dgvClientes.DefaultCellStyle.ForeColor = colorTexto;
+            dgvClientes.DefaultCellStyle.SelectionForeColor = Color.White;
+            dgvClientes.RowsDefaultCellStyle.ForeColor = colorTexto;
+            dgvClientes.RowsDefaultCellStyle.SelectionForeColor = Color.White;
+            dgvClientes.AlternatingRowsDefaultCellStyle.ForeColor = colorTexto;
+            dgvClientes.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.White;
+            dgvClientes.ColumnHeadersDefaultCellStyle.ForeColor = colorTexto;
+            dgvClientes.RowHeadersDefaultCellStyle.ForeColor = colorTexto;
+
+            //Conservar el texto blanco del encabezado verde.
+            lblTitulo.ForeColor = Color.White;
+            lblUsuario.ForeColor = Color.White;
+        }
+
+        //Metodo para adaptar el formulario al espacio del panel principal.
+        private void ConfigurarDisenoResponsivo()
+        {
+            if (pnlEncabezado == null || gbCliente == null || dgvClientes == null)
+                return;
+
+            int ancho = ClientSize.Width;
+            int alto = ClientSize.Height;
+            int margen = 18;
+
+            //Encabezado.
+            pnlEncabezado.Dock = DockStyle.Top;
+            pnlEncabezado.Height = 58;
+            Utilidades.CentrarTitulo(lblTitulo, pnlEncabezado);
+
+            //Mostrar usuario y rol a la derecha del encabezado.
+            if (lblUsuario != null && lblUsuario.Visible)
+            {
+                lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                lblUsuario.Left = pnlEncabezado.ClientSize.Width - lblUsuario.Width - 14;
+                lblUsuario.Top = (pnlEncabezado.Height - lblUsuario.Height) / 2;
+            }
+
+            //Panel de datos generales.
+            gbCliente.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            gbCliente.Left = margen;
+            gbCliente.Top = pnlEncabezado.Bottom + 12;
+            gbCliente.Width = Math.Max(300, ancho - (margen * 2));
+
+            int interior = 18;
+            int separacion = 14;
+            bool tresColumnas = gbCliente.ClientSize.Width >= 660;
+            int columnas = tresColumnas ? 3 : 2;
+            int anchoColumna = (gbCliente.ClientSize.Width - (interior * 2) -
+                                (separacion * (columnas - 1))) / columnas;
+
+            //Primera fila: nombre, apellidos y teléfono.
+            AjustarCampo(lblNombre, txtNombre, interior, 34, anchoColumna);
+            AjustarCampo(lblApellidos, txtApellidos,
+                interior + anchoColumna + separacion, 34, anchoColumna);
+
+            if (tresColumnas)
+            {
+                AjustarCampo(lblTelefono, txtTelefono,
+                    interior + (anchoColumna + separacion) * 2, 34, anchoColumna);
+
+                //Segunda fila: correo, tipo y cédula.
+                AjustarCampo(lblCorreo, txtCorreo, interior, 104, anchoColumna);
+                AjustarCampo(lblTipo, cmbTipo,
+                    interior + anchoColumna + separacion, 104, anchoColumna);
+                AjustarCampo(lblCedula, txtCedula,
+                    interior + (anchoColumna + separacion) * 2, 104, anchoColumna);
+                lblDireccion.Left = interior;
+                lblDireccion.Top = 174;
+                txtDireccion.Left = interior;
+                txtDireccion.Top = 198;
+                txtDireccion.Width = gbCliente.ClientSize.Width - (interior * 2);
+                txtDireccion.Height = 48;
+                gbCliente.Height = 265;
+            }
+            else
+            {
+                AjustarCampo(lblTelefono, txtTelefono, interior, 104, anchoColumna);
+                AjustarCampo(lblCorreo, txtCorreo,
+                    interior + anchoColumna + separacion, 104, anchoColumna);
+                AjustarCampo(lblTipo, cmbTipo, interior, 174, anchoColumna);
+                AjustarCampo(lblCedula, txtCedula,
+                    interior + anchoColumna + separacion, 174, anchoColumna);
+                lblDireccion.Left = interior;
+                lblDireccion.Top = 244;
+                txtDireccion.Left = interior;
+                txtDireccion.Top = 268;
+                txtDireccion.Width = gbCliente.ClientSize.Width - (interior * 2);
+                txtDireccion.Height = 50;
+                gbCliente.Height = 335;
+            }
+
+            //Botones de acciones.
+            int yBotones = gbCliente.Bottom + 10;
+            Button[] botones =
+            {
+                btnGuardar, btnModificar, btnEliminar, btnLimpiar, btnVolver
+            };
+
+            Utilidades.ConfigurarBotones(this, botones);
+
+            int espacioBoton = 8;
+            int anchoBoton = Math.Min(120,
+                (ancho - (margen * 2) - (espacioBoton * (botones.Length - 1))) / botones.Length);
+            int anchoTotal = (anchoBoton * botones.Length) +
+                             (espacioBoton * (botones.Length - 1));
+            int inicioBotones = Math.Max(8, (ancho - anchoTotal) / 2);
+
+            foreach (Button boton in botones)
+            {
+                boton.Size = new Size(anchoBoton, 40);
+                boton.Top = yBotones;
+                boton.Left = inicioBotones;
+                inicioBotones += anchoBoton + espacioBoton;
+            }
+
+            //Búsqueda y filtro de inactivos.
+            int yBusqueda = yBotones + 48;
+            btnBuscar.Size = new Size(100, 36);
+            txtBuscar.Size = new Size(Math.Min(230, Math.Max(140, ancho / 3)), 32);
+            //Mantener la búsqueda alineada a la izquierda, igual que Productos.
+            btnBuscar.Left = margen;
+            txtBuscar.Left = btnBuscar.Right + 8;
+            btnBuscar.Top = yBusqueda;
+            txtBuscar.Top = yBusqueda + 2;
+
+            chkEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            chkEstado.Left = ancho - chkEstado.Width - margen;
+            chkEstado.Top = yBusqueda + 5;
+
+            //La tabla utiliza todo el espacio vertical restante.
+            dgvClientes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
+                                 AnchorStyles.Left | AnchorStyles.Right;
+            dgvClientes.Left = margen;
+            dgvClientes.Top = yBusqueda + 44;
+            dgvClientes.Width = Math.Max(250, ancho - (margen * 2));
+            dgvClientes.Height = Math.Max(80, alto - dgvClientes.Top - 150);
+            dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvClientes.ScrollBars = ScrollBars.Both;
+        }
+
+        //Metodo para ubicar una etiqueta y su control asociado.
+        private void AjustarCampo(Label etiqueta, Control campo, int x, int y, int ancho)
+        {
+            etiqueta.Left = x;
+            etiqueta.Top = y;
+            campo.Left = x;
+            campo.Top = y + 25;
+            campo.Width = Math.Max(100, ancho);
         }
 
         private void ConfigurarPermisos()
@@ -149,8 +288,8 @@ namespace AgroAburto.Presentacion
                 // Cargar lista de clientes.
                 dgvClientes.DataSource = lista;
 
-                // Configurar encabezados y columnas.
-                Utilidades.ConfigurarDataGridView(dgvClientes, this);
+                // Ajustar la tabla al espacio disponible.
+                ConfigurarDisenoResponsivo();
             }
             catch (Exception ex)
             {
@@ -202,8 +341,8 @@ namespace AgroAburto.Presentacion
                 // Cargar resultados.
                 dgvClientes.DataSource = lista;
 
-                // Configurar columnas.
-                Utilidades.ConfigurarDataGridView(dgvClientes, this);
+                // Ajustar la tabla al espacio disponible.
+                ConfigurarDisenoResponsivo();
             }
             catch (Exception ex)
             {
@@ -319,6 +458,21 @@ namespace AgroAburto.Presentacion
             if (cliente == null)
                 return;
 
+            // Impedir que se utilice un cliente inactivo.
+            if (!cliente.Activo)
+            {
+                btnLimpiar_Click(this, EventArgs.Empty);
+
+                MessageBox.Show(
+                    "Este registro está eliminado y no se puede usar",
+                    "Cliente inactivo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
             // Guardar el ID seleccionado.
             idClienteSeleccionado = cliente.Id;
 
@@ -344,6 +498,25 @@ namespace AgroAburto.Presentacion
             if (idClienteSeleccionado == 0)
             {
                 MessageBox.Show("Seleccione un cliente de la lista para modificar.");
+                return;
+            }
+
+            // Volver a consultar el cliente para confirmar que sigue activo.
+            Cliente? clienteSeleccionado = clienteServicio.ListarClientes()
+                .FirstOrDefault(c => c.Id == idClienteSeleccionado);
+
+            if (clienteSeleccionado == null || !clienteSeleccionado.Activo)
+            {
+                idClienteSeleccionado = 0;
+                btnLimpiar_Click(sender, EventArgs.Empty);
+
+                MessageBox.Show(
+                    "Este registro está eliminado y no se puede usar",
+                    "Cliente inactivo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
                 return;
             }
 

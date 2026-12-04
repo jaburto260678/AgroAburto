@@ -50,7 +50,7 @@ namespace AgroAburto.Negocio.Servicios
             {
                 //Valida la cantidad del producto
                 if (detalle.Cantidad <= 0 || detalle.Cantidad != Math.Round(detalle.Cantidad, 2))
-                    throw new Exception("La cantidad debe ser mayor que cero y maximo dos decimales.");
+                    throw new Exception("La cantidad debe ser mayor que cero y dos decimales.");
 
                 //Busca el producto seleccionado
                 Producto? producto = productos.FirstOrDefault(
@@ -152,7 +152,7 @@ namespace AgroAburto.Negocio.Servicios
                     detalle.Cantidad != Math.Round(detalle.Cantidad, 2))
                 {
                     throw new Exception(
-                        "La cantidad debe ser mayor que cero y máximo dos decimales.");
+                        "La cantidad debe ser mayor que cero y dos decimales.");
                 }
 
                 //Busca el producto seleccionado.

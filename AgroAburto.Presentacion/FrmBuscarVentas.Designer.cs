@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmBuscarVentas));
             pnlEncabezado = new Panel();
             lblUsuario = new Label();
             lblTitulo = new Label();
@@ -77,12 +78,12 @@
             // gbVentas
             // 
             gbVentas.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            gbVentas.BackColor = Color.LightSteelBlue;
+            gbVentas.BackColor = Color.FromArgb(232, 245, 233);
             gbVentas.Controls.Add(dgvVentas);
             gbVentas.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
             gbVentas.Location = new Point(12, 152);
             gbVentas.Name = "gbVentas";
-            gbVentas.Size = new Size(1158, 489);
+            gbVentas.Size = new Size(1158, 400);
             gbVentas.TabIndex = 38;
             gbVentas.TabStop = false;
             gbVentas.Text = "Lista de facturas";
@@ -91,6 +92,7 @@
             // 
             dgvVentas.AllowUserToAddRows = false;
             dgvVentas.AllowUserToDeleteRows = false;
+            dgvVentas.Anchor = AnchorStyles.Top;
             dgvVentas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvVentas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvVentas.Location = new Point(18, 39);
@@ -100,7 +102,7 @@
             dgvVentas.RowHeadersVisible = false;
             dgvVentas.RowHeadersWidth = 51;
             dgvVentas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvVentas.Size = new Size(1123, 435);
+            dgvVentas.Size = new Size(1123, 320);
             dgvVentas.TabIndex = 0;
             // 
             // txtBuscar
@@ -128,7 +130,7 @@
             // 
             chkEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             chkEstado.AutoSize = true;
-            chkEstado.BackColor = SystemColors.ControlLight;
+            chkEstado.BackColor = Color.Transparent;
             chkEstado.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             chkEstado.Location = new Point(1028, 101);
             chkEstado.Name = "chkEstado";
@@ -141,12 +143,15 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1182, 653);
             Controls.Add(chkEstado);
             Controls.Add(btnBuscar);
             Controls.Add(txtBuscar);
             Controls.Add(gbVentas);
             Controls.Add(pnlEncabezado);
+            DoubleBuffered = true;
             Name = "FrmBuscarVentas";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "FrmBuscarVentas";

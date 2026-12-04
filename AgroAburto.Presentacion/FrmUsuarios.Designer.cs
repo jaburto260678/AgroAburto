@@ -31,6 +31,7 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmUsuarios));
             chkEstado = new CheckBox();
             btnBuscar = new Button();
             dgvProveedores = new DataGridView();
@@ -71,7 +72,7 @@
             // 
             chkEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             chkEstado.AutoSize = true;
-            chkEstado.BackColor = SystemColors.ControlLight;
+            chkEstado.BackColor = Color.Transparent;
             chkEstado.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             chkEstado.Location = new Point(937, 600);
             chkEstado.Name = "chkEstado";
@@ -98,7 +99,7 @@
             dgvProveedores.AllowUserToAddRows = false;
             dgvProveedores.AllowUserToDeleteRows = false;
             dgvProveedores.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvProveedores.BackgroundColor = Color.LightSteelBlue;
+            dgvProveedores.BackgroundColor = Color.FromArgb(232, 245, 233);
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = SystemColors.Control;
             dataGridViewCellStyle1.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -235,7 +236,7 @@
             btnLimpiar.Name = "btnLimpiar";
             btnLimpiar.Size = new Size(120, 42);
             btnLimpiar.TabIndex = 37;
-            btnLimpiar.Text = "Limpiar";
+            btnLimpiar.Text = "Cancelar";
             btnLimpiar.UseVisualStyleBackColor = false;
             btnLimpiar.Click += btnLimpiar_Click;
             // 
@@ -323,7 +324,7 @@
             // gbProveedor
             // 
             gbProveedor.Anchor = AnchorStyles.Top;
-            gbProveedor.BackColor = Color.LightSteelBlue;
+            gbProveedor.BackColor = Color.Transparent;
             gbProveedor.Controls.Add(txtClave);
             gbProveedor.Controls.Add(txtNombreUsuario);
             gbProveedor.Controls.Add(lblClave);
@@ -427,6 +428,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1182, 1053);
             Controls.Add(chkEstado);
             Controls.Add(btnBuscar);
@@ -439,6 +442,7 @@
             Controls.Add(btnModificar);
             Controls.Add(gbProveedor);
             Controls.Add(pnlEncabezado);
+            DoubleBuffered = true;
             Name = "FrmUsuarios";
             StartPosition = FormStartPosition.CenterParent;
             Text = "FrmUsuarios";

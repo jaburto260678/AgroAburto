@@ -9,8 +9,34 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Recursos\FondoInicioAgroAburto.jpg" />
+    <None Remove="Recursos\FondoInicioAgroAburto.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Recursos\FondoInicioAgroAburto.jpg">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AgroAburto.Entidades\AgroAburto.Entidades.csproj" />
     <ProjectReference Include="..\AgroAburto.Negocio\AgroAburto.Negocio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

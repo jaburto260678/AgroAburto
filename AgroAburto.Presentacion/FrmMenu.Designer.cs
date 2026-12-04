@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmMenu));
             pnlMenu = new Panel();
             txtUsuarioLogueado = new TextBox();
             lblUsuarioLogueado = new Label();
@@ -43,8 +44,12 @@
             lblSubtitulo = new Label();
             lblNombreSistema = new Label();
             pnlContenido = new Panel();
+            lblTituloInicio = new Label();
+            picFondoInicio = new PictureBox();
             pnlMenu.SuspendLayout();
             flpOpciones.SuspendLayout();
+            pnlContenido.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picFondoInicio).BeginInit();
             SuspendLayout();
             // 
             // pnlMenu
@@ -58,7 +63,7 @@
             pnlMenu.Dock = DockStyle.Left;
             pnlMenu.Location = new Point(0, 0);
             pnlMenu.Name = "pnlMenu";
-            pnlMenu.Size = new Size(230, 653);
+            pnlMenu.Size = new Size(230, 1053);
             pnlMenu.TabIndex = 0;
             // 
             // txtUsuarioLogueado
@@ -103,7 +108,7 @@
             flpOpciones.Margin = new Padding(5);
             flpOpciones.Name = "flpOpciones";
             flpOpciones.Padding = new Padding(10);
-            flpOpciones.Size = new Size(230, 530);
+            flpOpciones.Size = new Size(230, 930);
             flpOpciones.TabIndex = 2;
             flpOpciones.WrapContents = false;
             // 
@@ -247,12 +252,39 @@
             // 
             // pnlContenido
             // 
+            pnlContenido.Controls.Add(lblTituloInicio);
+            pnlContenido.Controls.Add(picFondoInicio);
             pnlContenido.Dock = DockStyle.Fill;
             pnlContenido.ForeColor = Color.White;
             pnlContenido.Location = new Point(230, 0);
             pnlContenido.Name = "pnlContenido";
-            pnlContenido.Size = new Size(752, 653);
+            pnlContenido.Size = new Size(952, 1053);
             pnlContenido.TabIndex = 1;
+            // 
+            // lblTituloInicio
+            // 
+            lblTituloInicio.AutoSize = true;
+            lblTituloInicio.BackColor = Color.Transparent;
+            lblTituloInicio.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTituloInicio.ForeColor = Color.DarkGreen;
+            lblTituloInicio.Location = new Point(152, 300);
+            lblTituloInicio.Name = "lblTituloInicio";
+            lblTituloInicio.Size = new Size(531, 54);
+            lblTituloInicio.TabIndex = 1;
+            lblTituloInicio.Text = "¡Bienvenido a AgroAburto!";
+            lblTituloInicio.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // picFondoInicio
+            // 
+            picFondoInicio.BackgroundImage = (Image)resources.GetObject("picFondoInicio.BackgroundImage");
+            picFondoInicio.BackgroundImageLayout = ImageLayout.Stretch;
+            picFondoInicio.Dock = DockStyle.Fill;
+            picFondoInicio.Location = new Point(0, 0);
+            picFondoInicio.Name = "picFondoInicio";
+            picFondoInicio.Size = new Size(952, 1053);
+            picFondoInicio.SizeMode = PictureBoxSizeMode.StretchImage;
+            picFondoInicio.TabIndex = 0;
+            picFondoInicio.TabStop = false;
             // 
             // FrmMenu
             // 
@@ -260,9 +292,11 @@
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             BackColor = Color.WhiteSmoke;
-            ClientSize = new Size(982, 653);
+            ClientSize = new Size(1182, 1053);
             Controls.Add(pnlContenido);
             Controls.Add(pnlMenu);
+            DoubleBuffered = true;
+            IsMdiContainer = true;
             Location = new Point(20, 25);
             MinimumSize = new Size(1000, 650);
             Name = "FrmMenu";
@@ -271,6 +305,9 @@
             pnlMenu.ResumeLayout(false);
             pnlMenu.PerformLayout();
             flpOpciones.ResumeLayout(false);
+            pnlContenido.ResumeLayout(false);
+            pnlContenido.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)picFondoInicio).EndInit();
             ResumeLayout(false);
         }
 
@@ -291,5 +328,7 @@
         private Label lblUsuarioLogueado;
         private Button btnCerrarSesion;
         private TextBox txtUsuarioLogueado;
+        private Label lblTituloInicio;
+        private PictureBox picFondoInicio;
     }
 }
